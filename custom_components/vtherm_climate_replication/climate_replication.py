@@ -5,18 +5,24 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from homeassistant.components.climate.const import (
-    ClimateEntityFeature,
-    DOMAIN as CLIMATE_DOMAIN,
     ATTR_HVAC_MODE,
     ATTR_PRESET_MODE,
     PRESET_NONE,
     SERVICE_SET_HVAC_MODE,
     SERVICE_SET_PRESET_MODE,
     SERVICE_SET_TEMPERATURE,
+    ClimateEntityFeature,
 )
+from homeassistant.components.climate.const import DOMAIN as CLIMATE_DOMAIN
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import ATTR_TEMPERATURE
-from homeassistant.core import Event, EventStateChangedData, HomeAssistant, State, callback
+from homeassistant.core import (
+    Event,
+    EventStateChangedData,
+    HomeAssistant,
+    State,
+    callback,
+)
 from homeassistant.helpers.entity_component import EntityComponent
 from homeassistant.helpers.event import async_track_state_change_event
 from vtherm_api import PluginClimate

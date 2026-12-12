@@ -3,8 +3,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Configurer la replication des climates",
-        "description": "Selectionnez le thermostat physique a recopier et le climate Versatile Thermostat a mettre a jour.",
+        "title": "Configurer la réplication des climates",
+        "description": "Sélectionnez le thermostat physique à recopier et le climate Versatile Thermostat à mettre à jour.",
         "data": {
           "physical_climate": "Climate du thermostat physique",
           "target_climate": "Climate Versatile Thermostat"
@@ -12,10 +12,10 @@
       }
     },
     "error": {
-      "same_climate": "Les deux entites climate doivent etre differentes."
+      "same_climate": "Les deux entités climate doivent être différentes."
     },
     "abort": {
-      "already_configured": "Cette replication de climate est deja configuree."
+      "already_configured": "Cette réplication de climate est déjà configurée."
     }
   }
 }

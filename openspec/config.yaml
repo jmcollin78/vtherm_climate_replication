@@ -1,0 +1,25 @@
+schema: spec-driven
+
+# Project context (optional)
+# Add only constraints that should guide OpenSpec artifacts and workflows.
+# Include constraints an agent cannot infer by reading the code.
+# Keep general project documentation and discoverable codebase facts out.
+
+context: |
+  Intégration personnalisée Home Assistant `vtherm_climate_replication` pour Versatile Thermostat :
+  un thermostat physique pilote un climate VTherm par réplication d'état.
+
+  Conventions :
+  - Rédiger les artefacts OpenSpec en français.
+  - Conserver en anglais les titres et mots-clés imposés par le schéma OpenSpec
+    (`Purpose`, `Requirements`, `Requirement:`, `Scenario:`, `WHEN`/`THEN`/`GIVEN`, SHALL/MUST).
+  - Ne décrire dans les specs que le comportement observable : pas de noms de classes,
+    de méthodes privées ni de détails d'implémentation.
+  - Toute dépendance au plugin `vtherm_api` relève d'un contrat externe : la spec décrit
+    l'effet attendu sur le climate cible, pas le fonctionnement interne de la dépendance.
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
