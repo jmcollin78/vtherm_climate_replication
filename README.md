@@ -82,7 +82,7 @@ After the integration is configured:
 
 # Contributions are welcome!
 
-If you wish to contribute, please read the [contribution guidelines](CONTRIBUTING.md).
+If you wish to contribute, feel free to open an issue or submit a pull request on [GitHub](https://github.com/jmcollin78/vtherm_climate_replication).
 
 # 🍻 Thanks for the beers 🍻
 [!["Buy Me A Coffee"](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://www.buymeacoffee.com/jmcollin78)
@@ -92,8 +92,8 @@ If you wish to contribute, please read the [contribution guidelines](CONTRIBUTIN
 [vtherm_climate_replication]: https://github.com/jmcollin78/vtherm_climate_replication
 [buymecoffee]: https://www.buymeacoffee.com/jmcollin78
 [buymecoffeebadge]: https://img.shields.io/badge/Buy%20me%20a%20beer-%245-orange?style=for-the-badge&logo=buy-me-a-beer
-[commits-shield]: https://img.shields.io/github/commit-activity/y/jmcollin78/**versatile_thermostat**.svg?style=for-the-badge
-[commits]: https://github.com/jmcollin78/vtherm_climate_replication/commits/master
+[commits-shield]: https://img.shields.io/github/commit-activity/y/jmcollin78/vtherm_climate_replication.svg?style=for-the-badge
+[commits]: https://github.com/jmcollin78/vtherm_climate_replication/commits/main
 [hacs]: https://github.com/custom-components/hacs
 [hacs_badge]: https://img.shields.io/badge/HACS-Custom-41BDF5.svg?style=for-the-badge
 [forum-shield]: https://img.shields.io/badge/community-forum-brightgreen.svg?style=for-the-badge

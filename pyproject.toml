@@ -2,6 +2,11 @@
 requires = ["setuptools>=69", "wheel"]
 build-backend = "setuptools.build_meta"
 
+[tool.setuptools]
+# Explicit package list: automatic flat-layout discovery fails as soon as a
+# second top-level directory (openspec/) appears next to custom_components/.
+packages = ["custom_components", "custom_components.vtherm_climate_replication"]
+
 [project]
 name = "vtherm-climate-replication"
 version = "0.2.0"
