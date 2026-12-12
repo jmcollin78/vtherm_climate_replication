@@ -129,18 +129,25 @@ async def test_unload_leaves_no_orphan_entity(hass) -> None:
 
 
 async def test_unload_keeps_the_entry_device_available_for_reload(hass) -> None:
-    """Unloading must not drop the device, so a reload finds it again."""
+    """Unloading must not drop the device or the registry row, so a reload finds them again."""
     entry = _entry()
     entry.add_to_hass(hass)
     await _async_setup(hass, entry)
 
     devices_before = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
     assert len(devices_before) == 1
+    registry_row_before = er.async_get(hass).async_get(SENSOR_ENTITY_ID)
+    assert registry_row_before is not None
 
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
     devices_after = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
     assert [item.id for item in devices_after] == [item.id for item in devices_before]
+
+    registry_row_after = er.async_get(hass).async_get(SENSOR_ENTITY_ID)
+    assert registry_row_after is not None
+    assert registry_row_after.device_id == registry_row_before.device_id
+    assert registry_row_after.unique_id == registry_row_before.unique_id
 
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()

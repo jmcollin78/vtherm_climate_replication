@@ -46,9 +46,15 @@ Chaque entrée SHALL exposer exactement une entité d'état de réplication, rat
 - **WHEN** une entrée est chargée
 - **THEN** son appareil porte une seule entité d'état de réplication
 
-### Requirement: Entité d'état retirée au déchargement
+### Requirement: Identité conservée au déchargement, retirée à la suppression
 
-L'entité d'état et son appareil SHALL disparaître avec l'entrée lorsque celle-ci est déchargée ou supprimée, sans laisser ni entité orpheline ni appareil résiduel.
+Le déchargement d'une entrée SHALL retirer l'entité d'état du registre d'états sans détruire son identité : l'entité devient indisponible et son appareil est conservé, afin qu'un rechargement retrouve exactement les mêmes entité et appareil. La suppression de l'entrée SHALL en revanche faire disparaître l'entité d'état et son appareil, sans laisser ni entité orpheline ni appareil résiduel.
+
+#### Scenario: Entrée déchargée
+
+- **GIVEN** une entrée de réplication chargée
+- **WHEN** l'entrée est déchargée
+- **THEN** son entité d'état est indisponible tandis que son appareil et son enregistrement d'entité sont conservés
 
 #### Scenario: Entrée supprimée
 
