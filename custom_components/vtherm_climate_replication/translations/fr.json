@@ -23,6 +23,26 @@
       "replication": {
         "name": "Réplication"
       }
+    },
+    "switch": {
+      "replication": {
+        "name": "Réplication"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Changer le climate cible",
+        "description": "Le thermostat physique est figé. Le supprimer puis recréer une réplication est le seul moyen de le changer.",
+        "data": {
+          "target_climate": "Climate Versatile Thermostat"
+        }
+      }
+    },
+    "error": {
+      "same_climate": "La cible ne peut pas être le thermostat physique qu'elle recopie.",
+      "target_in_use": "Une autre réplication pilote déjà ce climate. Supprimez-la d'abord."
     }
   }
 }
