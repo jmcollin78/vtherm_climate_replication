@@ -72,9 +72,9 @@ La contrainte de version déclarée sur `vtherm_api` SHALL être au moins égale
 - **WHEN** la contrainte de version de `vtherm_api` du manifeste est lue
 - **THEN** elle exclut les versions dépourvues de l'enregistrement de plugin d'interface
 
-### Requirement: Développement local sans conteneur
+### Requirement: Développement local sans conteneur ni instance
 
-Le dépôt SHALL ne plus fournir de conteneur de développement et SHALL fournir à la place les moyens d'exécuter l'intégration et ses tests sur le poste local. Toute tâche d'espace de travail qui invoquait ce conteneur SHALL être réécrite pour utiliser l'environnement local.
+Le dépôt SHALL ne plus fournir de conteneur de développement et SHALL fournir à la place les moyens d'exécuter les tests de l'intégration sur le poste local. Toute tâche d'espace de travail qui invoquait ce conteneur SHALL être réécrite pour utiliser l'environnement local, et aucune tâche d'espace de travail SHALL démarrer une instance Home Assistant.
 
 #### Scenario: Conteneur de développement absent
 
@@ -86,10 +86,15 @@ Le dépôt SHALL ne plus fournir de conteneur de développement et SHALL fournir
 - **WHEN** les fichiers de l'espace de travail sont inspectés
 - **THEN** aucune commande exécutée ne référence un script ni une image du conteneur de développement
 
-#### Scenario: Lancement local préservé
+#### Scenario: Aucune tâche ne démarre Home Assistant
 
-- **WHEN** la tâche de lancement de Home Assistant est exécutée sur le poste
-- **THEN** elle démarre l'intégration avec l'interpréteur de l'environnement local
+- **WHEN** les tâches de l'espace de travail sont listées
+- **THEN** aucune ne démarre une instance Home Assistant
+
+#### Scenario: Exécution des tests sur le poste
+
+- **WHEN** la tâche de tests est exécutée sur le poste
+- **THEN** elle exécute la suite avec l'interpréteur de l'environnement local, sans démarrer d'instance Home Assistant
 
 ### Requirement: Environnement virtuel local reproductible
 

@@ -13,11 +13,11 @@ Le panneau de bord expose trois familles de contributions utiles ici, avec des p
 
 Autrement dit : le dashboard fournit le cadre et les emplacements, jamais la persistance des réglages d'un plugin. Toute écriture doit donc être portée par l'intégration elle-même.
 
-Trois contraintes de compatibilité encadrent le travail : la version de `vtherm_api` actuellement déclarée (`>=0.2.0`) n'offre pas l'enregistrement de plugin d'interface, disponible seulement depuis `0.11.0` ; le plancher de Home Assistant doit passer à `2026.12.0` (D11), au-dessus du cœur des deux environnements de test disponibles aujourd'hui ; et aucun workflow d'intégration continue n'installe Node ni ne recompile le JavaScript. Le bundle livré est donc la seule source de vérité distribuée.
+Trois contraintes de compatibilité encadrent le travail : la version de `vtherm_api` actuellement déclarée (`>=0.2.0`) n'offre pas l'enregistrement de plugin d'interface, disponible seulement depuis `0.11.0` ; le plancher de Home Assistant doit passer à `2026.12.0` (D11), au-dessus du cœur de l'environnement de développement actuel ; et aucun workflow d'intégration continue n'installe Node ni ne recompile le JavaScript. Le bundle livré est donc la seule source de vérité distribuée.
 
 L'outillage de développement ne tient pas non plus le plancher visé : l'environnement de test est défini par un conteneur dont aucun contrôle du dépôt ne dépend, et par des dépendances qui ne se résolvent pas contre un cœur `2026.12`. Il est donc repris dans ce changement (D12, D13) avant toute vérification du code ajouté.
 
-Le serveur de test local monte déjà cette intégration, `vtherm_api` et `vtherm_dashboard`, mais sur un cœur `2026.11.0` : la recette en instance réelle exige donc de le faire monter en `2026.12.0` au préalable, faute de quoi l'installation est refusée par le plancher déclaré.
+Aucune instance Home Assistant n'est démarrée par le dépôt : ni par l'espace de travail, ni par l'intégration continue. Toute vérification passe par la suite de tests automatisés, qui simule Home Assistant avec le harnais publié par le cœur.
 
 ## Goals / Non-Goals
 
@@ -162,15 +162,17 @@ La version minimale de Home Assistant passe à `2026.12.0` dans `hacs.json`, et 
 
 - Une installation dont le cœur est antérieur à `2026.12.0` ne peut plus installer ni mettre à jour l'intégration. C'est le sens même d'un plancher : il est annoncé comme rupture.
 - Le plancher devient supérieur à celui de `versatile_thermostat` (`2026.11.0`), donc l'intégration ne peut pas être installée sur un cœur qui accueille encore VTherm. C'est intentionnel : le plancher décrit le cœur réellement testé, pas le plus bas cœur théorique.
-- Les deux environnements de test locaux disponibles aujourd'hui (`.venv` du dépôt en `2026.10.4`, serveur de test en `2026.11.0`) ne satisfont plus le plancher. La recette d'intégration exige donc une instance en `2026.12.0`.
+- Les environnements de test disponibles aujourd'hui (`.venv` du dépôt en `2026.10.4`, serveur de test externe en `2026.11.0`) ne satisfont plus le plancher. La vérification exige donc un environnement en `2026.12.0` ; pour autant, aucune instance Home Assistant n'est démarrée : tout passe par le harnais en processus, reconstruit depuis les métadonnées déclarées.
 
 **Blocage levé — correction d'une conclusion antérieure.** Une première analyse avait conclu que le harnais `pytest-homeassistant-custom-component` n'avait publié aucune version pour `2026.12`, et que la suite de tests resterait donc inexécutable. **Cette conclusion est fausse et est corrigée ici** : Home Assistant publie désormais son propre harnais, `pytest-homeassistant`, dont la version `2026.12.2` épingle `homeassistant==2026.12.2`. Une résolution de `homeassistant>=2026.12.0` avec `pytest-homeassistant>=2026.12.0` aboutit, sans conflit. Le plancher relevé et un environnement de test fonctionnel sont donc compatibles ; le changement migre vers ce harnais plutôt que de reporter la vérification. La décision est détaillée en D12.
 
 **Alternative écartée :** ne relever que le plancher HACS en laissant le pin de développement en `2026.4.1`. Elle garde les tests exécutables, mais déclare un support que l'environnement de vérification ne peut pas démontrer, et laisse une divergence silencieuse entre deux fichiers qui décrivent la même compatibilité. Cette alternative perd son intérêt dès lors que le harnais issu du cœur suit le plancher.
 
-### D12 - Environnement de test local : ni conteneur, ni harnais historique
+### D12 - Environnement de test : ni conteneur, ni instance locale, ni harnais historique
 
-Le conteneur de développement est supprimé et remplacé par un environnement virtuel local reproductible. Le harnais `pytest-homeassistant-custom-component` est remplacé par `pytest-homeassistant`, le harnais publié avec le cœur.
+Le conteneur de développement est supprimé et remplacé par un environnement virtuel local reproductible. La tâche d'espace de travail qui démarrait une instance Home Assistant locale est supprimée avec l'état runtime qu'elle écrivait. Le harnais `pytest-homeassistant-custom-component` est remplacé par `pytest-homeassistant`, le harnais publié avec le cœur.
+
+**Pourquoi supprimer l'instance locale :** elle ne sert à rien de vérifiable ici. Aucun test ne s'y connecte, elle exige un port libre et une configuration maintenue à part, et elle ne prouve rien que la suite ne prouve pas déjà : les tests simulent Home Assistant en processus, avec le registre d'appareils, les entités et le bus d'événements du cœur. La conserver laisse croire qu'une vérification manuelle est nécessaire, alors que toute la recette est exprimée en tests automatisés. La supprimer supprime aussi l'état runtime correspondant de l'exclusion du contrôle de version, devenu sans objet.
 
 **Pourquoi supprimer le conteneur :** il ne sert plus à rien de vérifiable. Il n'est invoqué que par une seule tâche de l'espace de travail, aucun document du dépôt ne le mentionne, et il embarque un interpréteur et une installation Python parallèles à ceux du poste. Il ajoute donc une seconde définition de l'environnement à maintenir, sans être la source de vérité des tests : l'intégration continue n'en dépend pas non plus. Le supprimer laisse une seule définition de l'environnement, celle des métadonnées de dépendances.
 
@@ -220,11 +222,11 @@ Les contraintes de version sont portées aux dernières versions publiées, et u
 ## Migration Plan
 
 1. Relever le plancher de `vtherm_api`, ajouter les dépendances facultatives et monter la version du manifeste, en gardant la cohérence avec le paquet Python. Relever dans le même temps la version minimale de Home Assistant à `2026.12.0` (D11), puis aligner les contraintes de composants sur les dernières versions publiées (D13).
-2. Supprimer le conteneur de développement, réécrire la tâche d'espace de travail qui l'invoquait et l'interpréteur Python du projet pour viser l'environnement virtuel local, exclure cet environnement du contrôle de version, et remplacer le harnais de test par celui issu du cœur avec ses dépendances et son répertoire de configuration de test (D12). La suite de tests doit repasser au vert avant d'ajouter du code.
+2. Supprimer le conteneur de développement, supprimer la tâche d'espace de travail qui démarrait une instance Home Assistant locale ainsi que l'état runtime qu'elle écrivait, réécrire la tâche de tests pour viser l'environnement virtuel local, exclure cet environnement du contrôle de version, et remplacer le harnais de test par celui issu du cœur avec ses dépendances et son répertoire de configuration de test (D12). La suite de tests doit repasser au vert avant d'ajouter du code.
 3. Ajouter l'appareil propre et l'entité d'état. Aucune migration de registre n'est nécessaire : l'interrupteur conserve son identifiant unique, il gagne seulement un appareil.
 4. Ajouter le service des ressources statiques et l'enregistrement compté par entrée, avec repli silencieux en l'absence du dashboard. À ce stade, l'intégration se comporte exactement comme avant lorsque le dashboard est absent.
 5. Ajouter le flux d'options et la commande d'écriture du climat cible. Les entrées existantes restent valides : aucune donnée n'est réinterprétée.
-6. Livrer les contributions d'interface et le bundle, puis exécuter la recette du widget en lecture seule avant d'activer les surfaces d'écriture.
+6. Livrer les contributions d'interface et le bundle, puis vérifier le widget en lecture seule par les tests de rendu avant d'activer les surfaces d'écriture.
 
 **Retour arrière :** retirer le module et l'enregistrement, puis restaurer le plancher de dépendance précédent, suffit à revenir au comportement actuel. Les appareils créés restent dans le registre mais deviennent orphelins et sont supprimables ; aucun état de réplication n'est stocké dans le nouvel appareil, donc aucune perte fonctionnelle.
 

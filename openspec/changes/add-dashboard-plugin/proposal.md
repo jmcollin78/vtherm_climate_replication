@@ -46,8 +46,8 @@ Enfin, le changement de climat cible n'est possible qu'en supprimant puis recré
 - Traductions françaises et anglaises du widget, de la carte, de la page globale et des messages d'erreur.
 - Dépendance externe : `vtherm_api>=0.14.1` et `vtherm_dashboard` (facultatif à l'exécution).
 - Plancher Home Assistant relevé à `2026.12.0` dans `hacs.json`, `pyproject.toml` et `requirements-dev.txt`, avec un test de manifeste qui vérifie la valeur et non seulement sa présence.
-- Outillage de développement : suppression du conteneur de développement, ajout d'un environnement virtuel local exclu du contrôle de version, réécriture de la tâche de lancement de l'espace de travail et de l'interpréteur Python du projet, remplacement de `pytest-homeassistant-custom-component` par `pytest-homeassistant`, relèvement de la version Python minimale à celle qu'exige ce harnais, et déclaration des outils invoqués par l'intégration continue mais absents des dépendances de développement.
-- Validation sur le serveur de test local, qui monte déjà cette intégration, `vtherm_api` et `vtherm_dashboard`.
+- Outillage de développement : suppression du conteneur de développement, ajout d'un environnement virtuel local exclu du contrôle de version, suppression de la tâche de lancement d'une instance Home Assistant locale et de l'état runtime qu'elle écrivait, remplacement de `pytest-homeassistant-custom-component` par `pytest-homeassistant`, relèvement de la version Python minimale à celle qu'exige ce harnais, et déclaration des outils invoqués par l'intégration continue mais absents des dépendances de développement.
+- Validation par les tests automatisés sur un environnement Home Assistant simulé : aucune instance Home Assistant locale n'est démarrée, ni par l'espace de travail, ni par l'intégration continue.
 
 ## Ruptures
 
