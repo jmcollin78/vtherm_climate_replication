@@ -28,6 +28,7 @@ from .const import (
     UI_BUNDLE_NAME,
     WWW_DIR,
 )
+from .websocket_api import async_setup_commands, async_unregister_commands
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -35,6 +36,9 @@ _LOGGER = logging.getLogger(__name__)
 
 #: Key in ``hass.data[DOMAIN]`` recording that the dashboard module was declared.
 DATA_UI_PLUGIN_REGISTERED = "ui_plugin_registered"
+
+#: Key in ``hass.data[DOMAIN]`` recording that the WebSocket commands exist.
+DATA_COMMANDS_REGISTERED = "commands_registered"
 
 
 def _manifest_version() -> str:
@@ -107,6 +111,28 @@ def _async_unregister_ui_plugin(hass: HomeAssistant) -> None:
         api.unregister_ui_plugin(DOMAIN)
 
 
+async def _async_register_commands(hass: HomeAssistant) -> None:
+    """Register the WebSocket commands the dashboard cards write through.
+
+    They are registered with the first loaded entry and removed with the last,
+    for the same reason as the UI declaration: a card must never reach a
+    command of an integration that holds no entry any more.
+    """
+    data = _ensure_domain_data(hass)
+    if data.get(DATA_COMMANDS_REGISTERED) is True:
+        return
+    await async_setup_commands(hass)
+    data[DATA_COMMANDS_REGISTERED] = True
+
+
+def _async_unregister_commands(hass: HomeAssistant) -> None:
+    """Remove the WebSocket commands, so a reloaded integration registers them."""
+    data = _ensure_domain_data(hass)
+    if data.pop(DATA_COMMANDS_REGISTERED, None) is None:
+        return
+    async_unregister_commands(hass)
+
+
 def _ensure_domain_data(hass: HomeAssistant) -> dict[str, Any]:
     """Return the plugin data storage in hass."""
     return hass.data.setdefault(DOMAIN, {})
@@ -133,6 +159,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # A reload unloads then reloads the entry, which withdraws the dashboard
     # declaration: it is restored here so the cards never disappear on reload.
     await _async_register_ui_plugin(hass)
+    await _async_register_commands(hass)
     return True
 
 
@@ -151,4 +178,5 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     loaded_entries.discard(entry.entry_id)
     if not loaded_entries:
         _async_unregister_ui_plugin(hass)
+        _async_unregister_commands(hass)
     return True

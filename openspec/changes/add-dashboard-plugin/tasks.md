@@ -37,7 +37,7 @@
 
 - [x] 5.1 Ajouter un flux d'options permettant de changer le climat cible d'une entrée existante, avec validation de la paire, refus d'une source identique à la cible, refus d'une cible déjà utilisée par une autre entrée, et climat physique non modifiable ; vérifier avec `pytest tests/test_config_flow.py` couvrant chaque refus et le succès
 - [x] 5.2 Régénérer le titre de l'entrée et le nom de l'interrupteur après un changement de cible, sans modifier l'identifiant unique ni l'`entity_id` ; vérifier par un test unitaire contrôlant le titre de l'entrée, le nom de l'interrupteur et l'identité conservée
-- [ ] 5.3 Exposer la commande WebSocket de lecture et d'écriture du climat cible, réservée aux administrateurs, validant l'ensemble de la requête avant toute écriture et renvoyant une erreur par champ sans mutation partielle ; vérifier avec `pytest tests/test_websocket_api.py` couvrant le refus d'un non-administrateur, un lot invalide sans écriture et un lot valide appliqué
+- [x] 5.3 Exposer la commande WebSocket de lecture et d'écriture du climat cible, réservée aux administrateurs, validant l'ensemble de la requête avant toute écriture et renvoyant une erreur par champ sans mutation partielle ; vérifier avec `pytest tests/test_websocket_api.py` couvrant le refus d'un non-administrateur, un lot invalide sans écriture et un lot valide appliqué
 - [ ] 5.4 Vérifier qu'un changement de cible réussi est réellement appliqué à l'instance active et pas seulement persisté, en contrôlant la réplication effective vers la nouvelle cible ; vérifier par un test unitaire qui, après une écriture réussie, change l'état du climat physique et constate la propagation vers la nouvelle cible et plus vers l'ancienne
 
 ## 6. Carte de configuration et page globale

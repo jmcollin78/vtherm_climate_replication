@@ -45,3 +45,17 @@ WWW_DIR = Path(__file__).parent / "www"
 
 #: File name of the committed bundle, relative to :data:`WWW_DIR`.
 UI_BUNDLE_NAME = "vtherm-climate-replication.js"
+
+# ---------------------------------------------------------------------------
+# WebSocket commands of the dashboard cards
+# ---------------------------------------------------------------------------
+
+#: Read the pair a replication entry holds.
+WS_GET_TARGET = f"{DOMAIN}/target/get"
+
+#: Change the target climate of an existing replication entry.
+WS_SET_TARGET = f"{DOMAIN}/target/save"
+
+#: Error code returned by :data:`WS_GET_TARGET` and :data:`WS_SET_TARGET` when
+#: the requested entry is not a replication of this integration.
+ERR_NO_ENTRY = "no_entry"
