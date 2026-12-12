@@ -16,14 +16,14 @@
 - [x] 2.1 Rattacher l'interrupteur existant à un appareil propre à l'entrée, identifié par le couple domaine et identifiant d'entrée, en conservant son identifiant unique et son icône ; vérifier par un test unitaire du registre d'appareils simulé qu'un appareil est créé par entrée et que l'interrupteur y figure
 - [x] 2.2 Ajouter la plateforme `sensor` et l'entité d'état par entrée publiant le climat physique, le climat cible et l'état d'activation, avec un nom technique stable et des traductions françaises et anglaises ; vérifier que `pytest tests/test_sensor_identity.py` passe et que l'entité expose les trois valeurs attendues
 - [x] 2.3 Rattacher l'entité d'état au même appareil que l'interrupteur et vérifier qu'un déchargement de l'entrée ne laisse aucune entité orpheline ; vérifier avec `pytest tests/test_sensor_identity.py` sur l'environnement Home Assistant simulé
-- [ ] 2.4 Vérifier que l'appareil de la réplication reste distinct de l'appareil du thermostat cible et que son nom reprend celui de l'entrée ; vérifier par un test unitaire du registre d'appareils simulé
+- [x] 2.4 Vérifier que l'appareil de la réplication reste distinct de l'appareil du thermostat cible et que son nom reprend celui de l'entrée ; vérifier par un test unitaire du registre d'appareils simulé
 
 ## 3. Enregistrement du plugin et ressources statiques
 
-- [ ] 3.1 Enregistrer le plugin auprès de `vtherm_api` au chargement de la première entrée et le désenregistrer au déchargement de la dernière, avec un comptage par entrée résistant au rechargement d'une seule entrée ; vérifier avec `pytest tests/test_ui_plugin.py` couvrant un chargement, un rechargement et un déchargement partiel
-- [ ] 3.2 Servir le module d'interface depuis le composant sous une URL propre au domaine, avec la version de l'intégration en paramètre d'URL et les en-têtes de cache désactivés ; vérifier par un test unitaire que la route répond en 200 avec le bon type de contenu et les en-têtes de cache attendus, et que l'URL change après une montée de version
-- [ ] 3.3 Rendre l'absence du panneau de bord non bloquante et silencieuse, y compris lorsque le panneau est retiré après chargement ; vérifier avec `pytest tests/test_ui_plugin.py` sur un environnement Home Assistant simulé dépourvu du panneau, en contrôlant l'absence d'erreur et d'avertissement dans le journal capturé
-- [ ] 3.4 Vérifier qu'une incompatibilité de version déclarée par le panneau n'empêche ni le chargement de l'entrée ni la réplication ; vérifier par un test unitaire couvrant l'échec d'enregistrement et contrôlant le journal capturé et l'état de l'entité de réplication
+- [x] 3.1 Enregistrer le plugin auprès de `vtherm_api` au chargement de la première entrée et le désenregistrer au déchargement de la dernière, avec un comptage par entrée résistant au rechargement d'une seule entrée ; vérifier avec `pytest tests/test_ui_plugin.py` couvrant un chargement, un rechargement et un déchargement partiel
+- [x] 3.2 Servir le module d'interface depuis le composant sous une URL propre au domaine, avec la version de l'intégration en paramètre d'URL et les en-têtes de cache désactivés ; vérifier par un test unitaire que la route répond en 200 avec le bon type de contenu et les en-têtes de cache attendus, et que l'URL change après une montée de version
+- [x] 3.3 Rendre l'absence du panneau de bord non bloquante et silencieuse, y compris lorsque le panneau est retiré après chargement ; vérifier avec `pytest tests/test_ui_plugin.py` sur un environnement Home Assistant simulé dépourvu du panneau, en contrôlant l'absence d'erreur et d'avertissement dans le journal capturé
+- [x] 3.4 Vérifier qu'une incompatibilité de version déclarée par le panneau n'empêche ni le chargement de l'entrée ni la réplication ; vérifier par un test unitaire couvrant l'échec d'enregistrement et contrôlant le journal capturé et l'état de l'entité de réplication
 
 ## 4. Projet d'interface et widget de lecture seule
 
