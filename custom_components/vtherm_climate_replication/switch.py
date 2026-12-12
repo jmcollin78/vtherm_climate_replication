@@ -6,10 +6,12 @@ from homeassistant.components.switch import SwitchEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 
 from .const import DATA_ENABLED, DATA_REPLICATION, DOMAIN
+from .entity import replication_device_info, replication_state_signal
 
 
 async def async_setup_entry(
@@ -32,6 +34,7 @@ class ReplicationEnabledSwitch(RestoreEntity, SwitchEntity):
         self._entry = entry
         self._attr_unique_id = entry.entry_id
         self._attr_name = f"{entry.title} replication"
+        self._attr_device_info = replication_device_info(entry)
         self._attr_is_on = hass.data[DOMAIN][entry.entry_id][DATA_ENABLED]
 
     async def async_added_to_hass(self) -> None:
@@ -64,3 +67,4 @@ class ReplicationEnabledSwitch(RestoreEntity, SwitchEntity):
         """Persist the enabled flag in runtime data."""
         self._attr_is_on = enabled
         self.hass.data[DOMAIN][self._entry.entry_id][DATA_ENABLED] = enabled
+        async_dispatcher_send(self.hass, replication_state_signal(self._entry))

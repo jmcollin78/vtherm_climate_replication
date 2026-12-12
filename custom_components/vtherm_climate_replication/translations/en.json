@@ -17,5 +17,12 @@
     "abort": {
       "already_configured": "This climate replication is already configured."
     }
+  },
+  "entity": {
+    "sensor": {
+      "replication": {
+        "name": "Replication"
+      }
+    }
   }
 }

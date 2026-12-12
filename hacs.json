@@ -5,5 +5,5 @@
   "filename": "vtherm_climate_replication.zip",
   "zip_release": true,
   "hide_default_branch": false,
-  "homeassistant": "2026.4.1"
+  "homeassistant": "2026.12.0"
 }

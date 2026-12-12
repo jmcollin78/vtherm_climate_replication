@@ -14,9 +14,7 @@ from .const import DATA_PHYSICAL_CLIMATE, DATA_TARGET_CLIMATE, DOMAIN
 
 def _build_schema() -> vol.Schema:
     """Build the user step schema."""
-    climate_selector = selector.EntitySelector(
-        selector.EntitySelectorConfig(domain=CLIMATE_DOMAIN)
-    )
+    climate_selector = selector.EntitySelector(selector.EntitySelectorConfig(domain=CLIMATE_DOMAIN))
     return vol.Schema(
         {
             vol.Required(DATA_PHYSICAL_CLIMATE): climate_selector,
@@ -42,17 +40,13 @@ class VthermClimateReplicationConfigFlow(config_entries.ConfigFlow, domain=DOMAI
             if user_input[DATA_PHYSICAL_CLIMATE] == user_input[DATA_TARGET_CLIMATE]:
                 errors["base"] = "same_climate"
             elif any(
-                entry.data.get(DATA_PHYSICAL_CLIMATE) == user_input[DATA_PHYSICAL_CLIMATE]
-                and entry.data.get(DATA_TARGET_CLIMATE) == user_input[DATA_TARGET_CLIMATE]
+                entry.data.get(DATA_PHYSICAL_CLIMATE) == user_input[DATA_PHYSICAL_CLIMATE] and entry.data.get(DATA_TARGET_CLIMATE) == user_input[DATA_TARGET_CLIMATE]
                 for entry in self._async_current_entries()
             ):
                 return self.async_abort(reason="already_configured")
             else:
                 return self.async_create_entry(
-                    title=(
-                        f"{user_input[DATA_PHYSICAL_CLIMATE]} -> "
-                        f"{user_input[DATA_TARGET_CLIMATE]}"
-                    ),
+                    title=(f"{user_input[DATA_PHYSICAL_CLIMATE]} -> " f"{user_input[DATA_TARGET_CLIMATE]}"),
                     data=user_input,
                 )
 

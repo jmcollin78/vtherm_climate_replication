@@ -31,9 +31,17 @@ Each replication entry also creates a switch entity. This switch can be used to 
 
 Before installing this integration, make sure that:
 
+- Home Assistant `2026.12.0` or newer is installed
 - Versatile Thermostat is already installed in Home Assistant
 - the physical thermostat you want to mirror is available as a climate entity
 - the target Versatile Thermostat is already created and available as a climate entity
+
+The `vtherm_api` dependency is installed automatically; it must be `0.14.1` or newer.
+
+## Changelog
+
+Release notes, including breaking changes and the minimum supported versions, are
+published in [CHANGELOG.md](CHANGELOG.md).
 
 ## Installation
 
@@ -76,7 +84,7 @@ After the integration is configured:
 
 ## Notes
 
-- The integration adds a switch platform only.
+- The integration adds a switch platform and a sensor platform. The sensor publishes the replication pair and its activation state.
 - Replication is enabled by default when a configuration entry is created.
 - Turning replication back on triggers a full state resynchronization from the physical thermostat to the target VTherm.
 

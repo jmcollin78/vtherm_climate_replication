@@ -10,7 +10,11 @@
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/jmcollin78/vtherm_climate_replication/issues",
   "requirements": [
-    "vtherm_api>=0.2.0"
+    "vtherm_api>=0.14.1"
   ],
-  "version": "0.2.0"
+  "after_dependencies": [
+    "http",
+    "vtherm_dashboard"
+  ],
+  "version": "0.3.0"
 }

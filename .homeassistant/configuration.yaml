@@ -3,6 +3,10 @@ history:
 logbook:
 homeassistant:
 
+# 8123 is used by the container-based test server of the sibling repository.
+http:
+  server_port: 8124
+
 logger:
   default: warning
 
