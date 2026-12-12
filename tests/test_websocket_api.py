@@ -10,6 +10,8 @@ depends on, so the tests pin:
   refused target as a per-field error without touching anything;
 - a valid write is applied to the entry, to its title and to its device, which
   is what the widget draws;
+- a valid write really drives the running instance: the next physical climate
+  change is replicated to the new target and no longer to the old one;
 - both commands refuse a non-administrator.
 
 The traffic goes through the real Home Assistant WebSocket API, so the schemas,
@@ -18,7 +20,20 @@ the decorators and the admin check are exercised as in production.
 
 from __future__ import annotations
 
+from unittest.mock import AsyncMock, MagicMock, call, patch
+
 import pytest
+from homeassistant.components.climate import ClimateEntityFeature
+from homeassistant.components.climate.const import (
+    ATTR_HVAC_MODE,
+    ATTR_PRESET_MODE,
+    SERVICE_SET_HVAC_MODE,
+    SERVICE_SET_PRESET_MODE,
+    SERVICE_SET_TEMPERATURE,
+    HVACMode,
+)
+from homeassistant.components.climate.const import DOMAIN as CLIMATE_DOMAIN
+from homeassistant.const import ATTR_TEMPERATURE
 from homeassistant.helpers import device_registry as dr
 from pytest_homeassistant.common import MockConfigEntry
 
@@ -40,6 +55,33 @@ from custom_components.vtherm_climate_replication.websocket_api import (
 
 #: Field of both commands naming the replication entry.
 ENTRY_ID_FIELD = "entry_id"
+
+
+class FakeVtherm:
+    """Stand-in for a Versatile Thermostat entity of the climate component."""
+
+    def __init__(
+        self,
+        entity_id: str,
+        supported_features: int = ClimateEntityFeature.PRESET_MODE,
+    ) -> None:
+        """Record the identity the controller links to."""
+        self.entity_id = entity_id
+        self.supported_features = supported_features
+
+
+class FakeClimateComponent:
+    """Climate entity component knowing only the VTherm it was given."""
+
+    def __init__(self, entity: FakeVtherm) -> None:
+        """Record the single reachable entity."""
+        self._entity = entity
+
+    def get_entity(self, entity_id: str):
+        """Return the known VTherm, or None for any other identifier."""
+        if entity_id == self._entity.entity_id:
+            return self._entity
+        return None
 
 
 def _entry(
@@ -152,6 +194,78 @@ async def test_set_applies_a_valid_target(hass, ws) -> None:
     device = dr.async_get(hass).async_get_device_by_identifier((DOMAIN, entry.entry_id), entry.entry_id)
     assert device is not None
     assert device.name == title
+
+
+async def test_set_target_really_drives_the_new_target(hass, ws) -> None:
+    """A successful write moves the live replication to the new target."""
+    entry = _entry()
+    entry.add_to_hass(hass)
+
+    old_vtherm = FakeVtherm("climate.vtherm")
+    new_vtherm = FakeVtherm("climate.vtherm2")
+    hass.data[CLIMATE_DOMAIN] = FakeClimateComponent(old_vtherm)
+
+    with patch("custom_components.vtherm_climate_replication.climate_replication.PluginClimate") as plugin_climate_cls:
+        plugin = plugin_climate_cls.return_value
+        plugin.linked_vtherm = None
+        plugin.remove_listeners = MagicMock()
+        plugin.call_linked_vtherm_action = AsyncMock()
+
+        def _link_to_vtherm(vtherm) -> None:
+            plugin.linked_vtherm = vtherm
+
+        plugin.link_to_vtherm.side_effect = _link_to_vtherm
+
+        await _async_setup(hass, entry)
+        plugin.link_to_vtherm.assert_called_once_with(old_vtherm)
+
+        hass.states.async_set("climate.physical", HVACMode.HEAT, {ATTR_HVAC_MODE: HVACMode.HEAT})
+        await hass.async_block_till_done()
+        plugin.call_linked_vtherm_action.reset_mock()
+
+        response = await _set(ws, entry.entry_id, "climate.vtherm2")
+
+        assert response["success"] is True
+        assert response["result"]["saved"] is True
+
+        # Only the new VTherm stays reachable: were the replication still bound to
+        # the entry data of the previous target, nothing could reach it anymore.
+        hass.data[CLIMATE_DOMAIN] = FakeClimateComponent(new_vtherm)
+
+        hass.states.async_set(
+            "climate.physical",
+            HVACMode.COOL,
+            {ATTR_HVAC_MODE: HVACMode.COOL, ATTR_PRESET_MODE: "boost"},
+        )
+        await hass.async_block_till_done()
+
+        # The replication re-linked on the first event, so mode and preset went
+        # to the new target and nothing went to the old one, which no longer
+        # exists in the component.
+        plugin.link_to_vtherm.assert_called_with(new_vtherm)
+        assert plugin.linked_vtherm is new_vtherm
+        assert plugin.call_linked_vtherm_action.await_args_list == [
+            call(SERVICE_SET_HVAC_MODE, {ATTR_HVAC_MODE: HVACMode.COOL}),
+            call(SERVICE_SET_PRESET_MODE, {ATTR_PRESET_MODE: "boost"}),
+        ]
+
+        # The link survives to the following event rather than being rebuilt
+        # only once.
+        plugin.call_linked_vtherm_action.reset_mock()
+        hass.states.async_set(
+            "climate.physical",
+            HVACMode.COOL,
+            {
+                ATTR_HVAC_MODE: HVACMode.COOL,
+                ATTR_PRESET_MODE: "boost",
+                ATTR_TEMPERATURE: 19.5,
+            },
+        )
+        await hass.async_block_till_done()
+
+        assert plugin.call_linked_vtherm_action.await_args_list == [
+            call(SERVICE_SET_TEMPERATURE, {ATTR_TEMPERATURE: 19.5}),
+        ]
 
 
 async def test_set_rejects_the_physical_climate(hass, ws) -> None:
