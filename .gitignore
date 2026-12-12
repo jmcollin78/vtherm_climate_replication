@@ -207,3 +207,9 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# UI project
+#   `ui/package-lock.json` is committed so that the build is reproducible, while
+#   the installed dependencies are rebuilt from it. `ui/dist/` is not used: the
+#   bundle is written into the folder served by the component, which is committed.
+node_modules/

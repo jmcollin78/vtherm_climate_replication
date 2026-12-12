@@ -1,0 +1,50 @@
+/**
+ * The entry point of the plugin's bundle.
+ *
+ * The identifier declared here is the one the integration registers in Python:
+ * the dashboard looks the plugin up by it, so a mismatch is refused at
+ * registration rather than showing an empty tab.
+ */
+
+import { registerUiPlugin } from "@vtherm/dashboard-sdk";
+
+import { isReplicationTarget } from "./entities.js";
+import { ReplicationWidget } from "./replication-widget.js";
+import { translations } from "./translations.js";
+
+const PLUGIN_ID = "vtherm_climate_replication";
+
+const WIDGET_TAG = "vtherm-replication-widget";
+
+/**
+ * Define a custom element once.
+ *
+ * The bundle can be loaded twice, for example when the dashboard is reloaded:
+ * defining the same name twice throws, and the second load would take the
+ * dashboard down with it.
+ */
+function define(tag: string, element: CustomElementConstructor): void {
+  if (customElements.get(tag) === undefined) {
+    customElements.define(tag, element);
+  }
+}
+
+define(WIDGET_TAG, ReplicationWidget);
+
+registerUiPlugin({
+  id: PLUGIN_ID,
+  translations,
+  contributions: {
+    thermostat_widget: [
+      {
+        id: `${PLUGIN_ID}.widget.replications`,
+        component: WIDGET_TAG,
+        size: { columns: 1, rows: 2 },
+        placement: { last: true },
+        // A thermostat that no replication writes to must show no empty slot:
+        // the condition is the target climate naming it.
+        visible: ({ hass, thermostatId }) => isReplicationTarget(hass, thermostatId),
+      },
+    ],
+  },
+});

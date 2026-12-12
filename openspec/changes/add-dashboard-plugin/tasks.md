@@ -27,11 +27,11 @@
 
 ## 4. Projet d'interface et widget de lecture seule
 
-- [ ] 4.1 Créer le projet d'interface avec ses sources, sa configuration de compilation, ses tests et son verrou de dépendances ; vérifier que l'installation des dépendances puis la vérification de types et les tests passent
-- [ ] 4.2 Écrire le module de découverte pur et synchrone : résolution d'un thermostat vers ses réplications, énumération complète des réplications, et distinction stricte entre valeur absente, zéro, faux et indisponible ; vérifier par des tests unitaires couvrant chaque cas, y compris l'absence des registres
-- [ ] 4.3 Enregistrer le plugin côté interface avec le même identifiant qu'en Python, et déclarer le widget dans l'onglet du thermostat cible avec un prédicat de visibilité fondé sur le climat cible ; vérifier par un test d'enregistrement avec un faux hôte et par un test de rendu du widget sur un thermostat configuré
-- [ ] 4.4 Rendre le widget : paire source vers cible, mode et préréglage des deux climates, consigne, température et état de la réplication, avec un tiret pour toute valeur indisponible ou inconnue et des libellés traduits en français et en anglais ; vérifier par des tests de rendu couvrant les deux langues
-- [ ] 4.5 Vérifier que le widget ne dessine aucun cadre et n'ajoute aucun élément autour de sa contribution ; vérifier par un test de rendu que la contribution se limite à son contenu utile, sans conteneur ni style de cadre propre
+- [x] 4.1 Créer le projet d'interface avec ses sources, sa configuration de compilation, ses tests et son verrou de dépendances ; vérifier que l'installation des dépendances puis la vérification de types et les tests passent
+- [x] 4.2 Écrire le module de découverte pur et synchrone : résolution d'un thermostat vers ses réplications, énumération complète des réplications, et distinction stricte entre valeur absente, zéro, faux et indisponible ; vérifier par des tests unitaires couvrant chaque cas, y compris l'absence des registres
+- [x] 4.3 Enregistrer le plugin côté interface avec le même identifiant qu'en Python, et déclarer le widget dans l'onglet du thermostat cible avec un prédicat de visibilité fondé sur le climat cible ; vérifier par un test d'enregistrement avec un faux hôte et par un test de rendu du widget sur un thermostat configuré
+- [x] 4.4 Rendre le widget : paire source vers cible, mode et préréglage des deux climates, consigne, température et état de la réplication, avec un tiret pour toute valeur indisponible ou inconnue et des libellés traduits en français et en anglais ; vérifier par des tests de rendu couvrant les deux langues
+- [x] 4.5 Vérifier que le widget ne dessine aucun cadre et n'ajoute aucun élément autour de sa contribution ; vérifier par un test de rendu que la contribution se limite à son contenu utile, sans conteneur ni style de cadre propre
 
 ## 5. Écriture du climat cible
 
