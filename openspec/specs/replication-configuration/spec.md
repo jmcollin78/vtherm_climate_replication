@@ -2,59 +2,77 @@
 
 ## Purpose
 
-Décrit le parcours de configuration en interface utilisateur qui crée une paire de réplication entre un thermostat physique et un climate Versatile Thermostat cible, et les refus qui empêchent une paire inutilisable ou redondante.
+Describes the user-interface configuration flow that creates a replication pair between a physical thermostat and a target Versatile Thermostat climate entity, and the refusals that prevent an unusable or redundant pair.
 
 ## Requirements
 
-### Requirement: Saisie de la paire de climates
+### Requirement: Climate pair input
 
-Le flux de configuration SHALL présenter un formulaire unique demandant le climate du thermostat physique et le climate Versatile Thermostat cible, les deux champs étant obligatoires et limités au domaine `climate`.
+The configuration flow SHALL present a single form asking for the physical thermostat climate entity and the target Versatile Thermostat climate entity, both fields being mandatory and restricted to the `climate` domain. The physical thermostat SHALL be frozen after entry creation; only the target climate SHALL remain editable on an existing entry.
 
-#### Scenario: Formulaire initial
+#### Scenario: Initial form
 
-- **WHEN** l'utilisateur lance l'ajout de l'intégration
-- **THEN** un formulaire `user` s'affiche avec les champs `physical_climate` et `target_climate`, tous deux obligatoires
+- **WHEN** the user starts adding the integration
+- **THEN** a `user` form is displayed with the `physical_climate` and `target_climate` fields, both mandatory
 
-#### Scenario: Paires acceptées
+#### Scenario: Accepted pairs
 
-- **WHEN** l'utilisateur valide `climate.physical` comme thermostat physique et `climate.vtherm` comme cible
-- **THEN** une entrée est créée, intitulée `climate.physical -> climate.vtherm`, avec les deux entités en données
+- **WHEN** the user submits `climate.physical` as physical thermostat and `climate.vtherm` as target
+- **THEN** an entry is created, titled `climate.physical -> climate.vtherm`, with both entities in its data
 
-### Requirement: Refus des entités identiques
+#### Scenario: Changing the target climate of an existing entry
 
-Le flux SHALL refuser une paire dont le thermostat physique et le climate cible sont la même entité, en réaffichant le formulaire avec l'erreur `same_climate`.
+- **GIVEN** an existing entry for `climate.physical` to `climate.vtherm`
+- **WHEN** the user chooses `climate.vtherm2` as the new target
+- **THEN** the entry keeps its identity and physical climate, and now replicates to `climate.vtherm2`
 
-#### Scenario: Même entité des deux côtés
+#### Scenario: Changing the physical thermostat
 
-- **WHEN** l'utilisateur choisit `climate.same` dans les deux champs
-- **THEN** aucune entrée n'est créée et le formulaire réaffiche l'erreur `same_climate`
+- **GIVEN** an existing entry for `climate.physical` to `climate.vtherm`
+- **WHEN** the user tries to change the physical thermostat of that entry
+- **THEN** no means to do so is offered and the only documented way is to delete and recreate the entry
 
-### Requirement: Refus des paires déjà configurées
+### Requirement: Refusal of identical entities
 
-Le flux SHALL interrompre la création lorsqu'une entrée existante porte exactement la même paire de thermostat physique et de climate cible, avec la raison d'interruption `already_configured`, et SHALL autoriser les autres combinaisons.
+The flow SHALL refuse a pair where the physical thermostat and the target climate are the same entity, re-displaying the form with the `same_climate` error.
 
-#### Scenario: Paire déjà présente
+#### Scenario: Same entity on both sides
 
-- **GIVEN** une entrée existante pour `climate.physical` vers `climate.vtherm`
-- **WHEN** l'utilisateur soumet à nouveau cette même paire
-- **THEN** le flux s'interrompt avec la raison `already_configured` et aucune entrée supplémentaire n'est créée
+- **WHEN** the user selects `climate.same` in both fields
+- **THEN** no entry is created and the form re-displays the `same_climate` error
 
-#### Scenario: Même thermostat physique vers une autre cible
+### Requirement: Refusal of already configured pairs
 
-- **GIVEN** une entrée existante pour `climate.physical` vers `climate.vtherm`
-- **WHEN** l'utilisateur soumet `climate.physical` vers `climate.vtherm2`
-- **THEN** une nouvelle entrée est créée
+The flow SHALL abort creation when an existing entry carries the exact same pair of physical thermostat and target climate, with the `already_configured` abort reason, and SHALL allow other combinations. Changing the target climate of an existing entry SHALL be refused when the chosen climate is already the target of another entry.
 
-#### Scenario: Plusieurs paires indépendantes
+#### Scenario: Pair already present
 
-- **WHEN** plusieurs paires distinctes sont configurées
-- **THEN** chaque paire crée son entrée, son contrôleur de réplication et son interrupteur, indépendamment des autres
+- **GIVEN** an existing entry for `climate.physical` to `climate.vtherm`
+- **WHEN** the user submits that same pair again
+- **THEN** the flow aborts with `already_configured` and no additional entry is created
 
-### Requirement: Messages traduits
+#### Scenario: Same physical thermostat to another target
 
-Le formulaire, l'erreur `same_climate` et l'interruption `already_configured` SHALL être présentés dans la langue de l'utilisateur, avec au minimum les traductions anglaise et française.
+- **GIVEN** an existing entry for `climate.physical` to `climate.vtherm`
+- **WHEN** the user submits `climate.physical` to `climate.vtherm2`
+- **THEN** a new entry is created
 
-#### Scenario: Utilisateur francophone
+#### Scenario: Multiple independent pairs
 
-- **WHEN** Home Assistant est configuré en français et que l'utilisateur ouvre le formulaire
-- **THEN** les libellés, l'erreur et l'interruption s'affichent en français
+- **WHEN** multiple distinct pairs are configured
+- **THEN** each pair creates its entry, its replication controller, and its switch independently of the others
+
+#### Scenario: New target already in use
+
+- **GIVEN** `climate.vtherm2` is already the target of another entry
+- **WHEN** the user selects `climate.vtherm2` as the new target of an existing entry
+- **THEN** the change is refused with an explicit message and both entries remain unchanged
+
+### Requirement: Translated messages
+
+The form, the `same_climate` error, the `already_configured` abort, and refusals when editing an existing entry SHALL be presented in the user's language, with at least English and French translations.
+
+#### Scenario: French-speaking user
+
+- **WHEN** Home Assistant is configured in French and the user opens the form
+- **THEN** labels, errors, and abort reasons are displayed in French
