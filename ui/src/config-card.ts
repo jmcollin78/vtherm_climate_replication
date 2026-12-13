@@ -86,11 +86,21 @@ export class ReplicationConfigCard extends ReplicationElement {
       padding: 16px;
       color: var(--primary-text-color);
     }
-    /* The card uses the width of the page, up to a width that stays readable,
-       as the card of a native section does. */
+    /* The frame is a ha-card, as in the native sections of the dashboard: the
+       background, the border and the rounded corners are read from the tokens
+       the dashboard gives its own cards, so a theme change reaches the section
+       and the frame stays the frame of the tabs around it. The width is the one
+       of a native section, up to a width that stays readable. A version of Home
+       Assistant without ha-card still renders the content, only without the
+       frame. */
     ha-card {
       display: block;
       max-width: 1240px;
+      background: var(--ha-card-background, var(--card-background-color));
+      border-width: var(--ha-card-border-width, 1px);
+      border-style: solid;
+      border-color: var(--ha-card-border-color, var(--divider-color));
+      border-radius: var(--ha-card-border-radius, 8px);
     }
     h2 {
       font-size: 1.125rem;

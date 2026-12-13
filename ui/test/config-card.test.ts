@@ -256,6 +256,29 @@ function frameOf(card: ReplicationConfigCard): Element | null {
     return card.shadowRoot?.querySelector("ha-card") ?? null;
 }
 
+/**
+ * The frame every state of the card shares.
+ *
+ * The dashboard adds no frame around a plugin's contribution, so the card is
+ * the only one drawing it: the content sits inside the `ha-card` and that card
+ * takes its background, its border, its rounded corners and its width from the
+ * tokens the dashboard gives its own cards. Every state asserts this same
+ * frame, so that a tab never changes shape while a read is answered or fails.
+ */
+function expectCommonFrame(card: ReplicationConfigCard): void {
+    expect(frameOf(card)).not.toBeNull();
+    // The content is inside the frame, not merely next to it.
+    expect(card.shadowRoot?.querySelector("ha-card .card-content")).not.toBeNull();
+    const styles = styleTextOf(card);
+    // The surface comes from the dashboard, so a theme reaches the card.
+    expect(styles).toContain("var(--ha-card-background");
+    expect(styles).toContain("var(--ha-card-border-radius");
+    expect(styles).toContain("var(--ha-card-border-color");
+    // The width of a native section, and its actions on the right.
+    expect(styles).toContain("max-width: 1240px");
+    expect(styles).toContain("justify-content: flex-end");
+}
+
 /** The text of the card, with the runs of blanks collapsed. */
 function textOf(card: ReplicationConfigCard): string {
     return (card.shadowRoot?.textContent ?? "").replace(/\s+/g, " ");
@@ -326,7 +349,7 @@ function styleTextOf(element: HTMLElement): string {
 describe("the frame of the card", () => {
     it("draws its own card, since the dashboard wraps a configuration component in nothing", async () => {
         const card = await renderCard(fakeHass());
-        expect(frameOf(card)).not.toBeNull();
+        expectCommonFrame(card);
         expect(textOf(card)).toContain(en["contribution.card.title"]);
     });
 
@@ -340,8 +363,31 @@ describe("the frame of the card", () => {
         card.thermostatId = THERMOSTAT_ID;
         document.body.append(card);
         await settle(card);
-        expect(frameOf(card)).not.toBeNull();
         expect(textOf(card)).toContain(en["card.loading"]);
+        expectCommonFrame(card);
+    });
+
+    it("draws the same card when no replication writes to the thermostat", async () => {
+        const hass = createFakeHass();
+        installServer(hass);
+        const card = await renderCard(hass);
+        expect(textOf(card)).toContain(en["card.empty"]);
+        expectCommonFrame(card);
+    });
+
+    it("draws the same card when the read fails, with a way to retry", async () => {
+        const hass = fakeHass();
+        server.readError = "no_entry";
+        const card = await renderCard(hass);
+        expect(textOf(card)).toContain(en["error.no_entry"]);
+        expect(hasButton(card, en["card.retry"])).toBe(true);
+        expectCommonFrame(card);
+    });
+
+    it("draws the same card once the pair is shown", async () => {
+        const card = await renderCard(fakeHass());
+        expect(selectorOf(card).value).toBe(TARGET);
+        expectCommonFrame(card);
     });
 
     it("aligns its confirmation buttons on the right of the card", async () => {
@@ -381,8 +427,6 @@ describe("what the card reads", () => {
         installServer(hass);
         const card = await renderCard(hass);
         expect(textOf(card)).toContain(en["card.empty"]);
-        // The frame is drawn in the empty state as in every other.
-        expect(frameOf(card)).not.toBeNull();
     });
 
     it("reads once even though the state of Home Assistant changes often", async () => {
@@ -510,8 +554,6 @@ describe("reading the pair", () => {
         const card = await renderCard(hass);
         expect(textOf(card)).toContain(en["error.no_entry"]);
         expect(hasButton(card, en["card.retry"])).toBe(true);
-        // The frame is drawn in the error state as in every other.
-        expect(frameOf(card)).not.toBeNull();
     });
 
     it("reads the pair again when the user retries", async () => {
