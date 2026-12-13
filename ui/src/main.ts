@@ -10,6 +10,7 @@ import { CORE_MENU_GROUPS, registerUiPlugin } from "@vtherm/dashboard-sdk";
 
 import { ReplicationConfigCard } from "./config-card.js";
 import { isReplicationTarget } from "./entities.js";
+import { ReplicationPage } from "./replications-page.js";
 import { ReplicationWidget } from "./replication-widget.js";
 import { translations } from "./translations.js";
 
@@ -18,6 +19,8 @@ const PLUGIN_ID = "vtherm_climate_replication";
 const WIDGET_TAG = "vtherm-replication-widget";
 
 const CONFIG_TAG = "vtherm-replication-config";
+
+const PAGE_TAG = "vtherm-replication-page";
 
 /**
  * Define a custom element once.
@@ -34,6 +37,7 @@ function define(tag: string, element: CustomElementConstructor): void {
 
 define(WIDGET_TAG, ReplicationWidget);
 define(CONFIG_TAG, ReplicationConfigCard);
+define(PAGE_TAG, ReplicationPage);
 
 registerUiPlugin({
   id: PLUGIN_ID,
@@ -63,6 +67,16 @@ registerUiPlugin({
         save_actions: "component",
         // A thermostat that no replication writes to has nothing to configure.
         visible: ({ hass, thermostatId }) => isReplicationTarget(hass, thermostatId),
+      },
+    ],
+    global_page: [
+      {
+        id: `${PLUGIN_ID}.page.replications`,
+        title: "contribution.page.title",
+        icon: "mdi:content-copy",
+        group: CORE_MENU_GROUPS.features,
+        component: PAGE_TAG,
+        placement: { last: true },
       },
     ],
   },

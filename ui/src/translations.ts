@@ -33,6 +33,10 @@ export const en = {
 
   // -- The configuration card of the target thermostat tab ---
   "contribution.card.title": "Climate replication",
+  "contribution.page.title": "Replications",
+  "page.empty": "No replication is configured yet.",
+  "page.unavailable":
+    "The replications are not readable yet: the devices of Home Assistant are not available.",
   "card.loading": "Reading the replication…",
   "card.empty": "No replication writes to this thermostat.",
   "card.replication": "Replication {name}",
@@ -101,6 +105,10 @@ const fr = {
 
   // -- The configuration card of the target thermostat tab ---
   "contribution.card.title": "Réplication de climat",
+  "contribution.page.title": "Réplications",
+  "page.empty": "Aucune réplication n'est encore configurée.",
+  "page.unavailable":
+    "Les réplications ne sont pas encore lisibles : les appareils de Home Assistant ne sont pas disponibles.",
   "card.loading": "Lecture de la réplication…",
   "card.empty": "Aucune réplication n'écrit vers ce thermostat.",
   "card.replication": "Réplication {name}",
