@@ -119,13 +119,12 @@ The card draws its own framed `ha-card`, in every state — loading, empty, erro
 writes immediately. With several replications targeting the same thermostat, each one gets its own
 card.
 
-### The global overview page
+### The global Overview widget
 
-A page in the dashboard lists every replication in a table: source thermostat, target thermostat,
-target setpoint, target current temperature, source mode, target mode, source preset and target
-preset. The activation of each replication can be toggled from its row; nothing else is editable
-there. With no replication configured, the page states it explicitly instead of drawing an empty
-table.
+A widget in **Dashboard > Overview** lists every replication in a table: source thermostat, target
+thermostat, target setpoint, target current temperature, source mode and target mode. The
+activation of each replication can be toggled from its row; nothing else is editable there. With no
+replication configured, the widget states it explicitly instead of drawing an empty table.
 
 ### Reading the surfaces
 
@@ -135,8 +134,8 @@ table.
   cannot be applied does not modify the replication.
 - A refused input — for example a target thermostat that already belongs to another replication —
   is reported with an explicit message and the value you typed is kept so you can correct it.
-- Writes are reserved to administrators. A non-administrator still sees the widget and the page,
-  read-only, and the write controls are absent or inactive.
+- Writes are reserved to administrators. A non-administrator still sees both widgets, read-only,
+  and the write controls are absent or inactive.
 
 The panel module is served by the integration itself, from
 `/vtherm_climate_replication_static/vtherm-climate-replication.js`, with a query string carrying the

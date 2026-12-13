@@ -8,7 +8,7 @@ L'intégration existante ne crée aujourd'hui qu'une plateforme `switch` et ne r
 
 Le panneau de bord expose trois familles de contributions utiles ici, avec des propriétés d'accueil très différentes :
 
-- `thermostat_widget` et `global_page` reçoivent `hass` et un contexte de placement, sans aucune propriété de configuration : une contribution sur ces accueils ne peut pas demander au dashboard d'enregistrer quoi que ce soit.
+- `thermostat_widget` et `global_widget` reçoivent `hass` et un contexte de placement, sans aucune propriété de configuration : une contribution sur ces accueils ne peut pas demander au dashboard d'enregistrer quoi que ce soit.
 - `thermostat_config` reçoit en plus les propriétés de configuration (valeurs, erreurs, proposition de changements, brouillon) mais ces propriétés ne concernent que les réglages possédés par le dashboard. Le dashboard n'enregistre jamais les options d'un plugin tiers.
 
 Autrement dit : le dashboard fournit le cadre et les emplacements, jamais la persistance des réglages d'un plugin. Toute écriture doit donc être portée par l'intégration elle-même.
@@ -43,11 +43,11 @@ Aucune instance Home Assistant n'est démarrée par le dépôt : ni par l'espace
 
 Chaque entrée crée son propre appareil dans le registre Home Assistant, identifié par le couple (domaine de l'intégration, `entry_id`). L'interrupteur et la nouvelle entité d'état y sont rattachés.
 
-**Pourquoi :** la page globale doit énumérer toutes les réplications sans connaître aucun thermostat. Une énumération ne peut partir que d'un ensemble d'appareils portant la marque de l'intégration. Si les entités étaient rattachées à l'appareil du thermostat cible, il n'existerait aucun ensemble propre : il faudrait partir de tous les appareils Versatile Thermostat, puis deviner lesquels portent une réplication, ce qui n'est ni exhaustif ni robuste.
+**Pourquoi :** le widget global dans `Dashboard > Overview` doit énumérer toutes les réplications sans connaître aucun thermostat. Une énumération ne peut partir que d'un ensemble d'appareils portant la marque de l'intégration. Si les entités étaient rattachées à l'appareil du thermostat cible, il n'existerait aucun ensemble propre : il faudrait partir de tous les appareils Versatile Thermostat, puis deviner lesquels portent une réplication, ce qui n'est ni exhaustif ni robuste.
 
 **Alternatives écartées :**
 
-- *Rattacher au thermostat cible* : aucun appareil propre, donc aucune énumération possible ; rend la page globale infaisable. Écartée.
+- *Rattacher au thermostat cible* : aucun appareil propre, donc aucune énumération possible ; rend le widget global infaisable. Écartée.
 - *Énumérer depuis les entités plutôt que les appareils* : les entités ne portent pas de marque de domaine exploitable de façon fiable et la correspondance vers le thermostat resterait indirecte. Écartée.
 - *Interroger le serveur* : introduirait un appel asynchrone dans un prédicat de visibilité, qui doit rester pur et synchrone. Écartée.
 
@@ -72,7 +72,7 @@ Le rapprochement thermostat vers réplications et l'énumération complète lise
 
 **Pourquoi :** un prédicat de visibilité est évalué à chaque changement de contexte ; il doit être pur, synchrone et bon marché. Un appel réseau y serait à la fois coûteux et non déterministe.
 
-**Contrainte réelle :** le contexte du panneau peut ne pas contenir les registres. Ce cas est déjà pris en compte ailleurs dans le dashboard, où l'absence des deux registres est explicitement traitée. La conséquence est assumée et rendue visible : quand les registres manquent, la page globale affiche un état vide explicite plutôt qu'un tableau partiel ou faux, et le widget de thermostat ne s'affiche pas.
+**Contrainte réelle :** le contexte du panneau peut ne pas contenir les registres. Ce cas est déjà pris en compte ailleurs dans le dashboard, où l'absence des deux registres est explicitement traitée. La conséquence est assumée et rendue visible : quand les registres manquent, le widget global affiche un état vide explicite plutôt qu'un tableau partiel ou faux, et le widget de thermostat ne s'affiche pas.
 
 **Alternatives écartées :**
 
@@ -81,9 +81,9 @@ Le rapprochement thermostat vers réplications et l'énumération complète lise
 
 ### D4 - Écritures immédiates, sans brouillon
 
-Les deux surfaces d'action écrivent directement : la carte de l'onglet et la bascule de la page globale.
+Les deux surfaces d'action écrivent directement : la carte de l'onglet et la bascule du widget global.
 
-**Pourquoi :** sur `global_page`, le dashboard ne fournit aucune propriété de configuration, donc aucun brouillon et aucune action de sauvegarde ne peuvent être dessinés. Un formulaire avec Enregistrer/Annuler y serait une illusion. Sur `thermostat_config`, un brouillon partagé appartiendrait au dashboard et ne sauvegarderait pas les options du plugin.
+**Pourquoi :** sur `global_widget`, le dashboard ne fournit aucune propriété de configuration, donc aucun brouillon et aucune action de sauvegarde ne peuvent être dessinés. Un formulaire avec Enregistrer/Annuler y serait une illusion. Sur `thermostat_config`, un brouillon partagé appartiendrait au dashboard et ne sauvegarderait pas les options du plugin.
 
 La cohérence impose donc le même modèle sur les deux surfaces : le geste est l'écriture. Cela implique que l'annulation n'existe pas et que le refus doit être explicite et laisser la valeur précédente en place.
 
@@ -91,7 +91,7 @@ La cohérence impose donc le même modèle sur les deux surfaces : le geste est 
 
 **Alternatives écartées :**
 
-- *Brouillon local dans la carte + action Enregistrer dessinée par le composant* : possible techniquement, mais crée deux modèles mentaux différents entre la carte et la page globale, et le brouillon ne survivrait pas à un changement d'onglet. Écartée faute de bénéfice.
+- *Brouillon local dans la carte + action Enregistrer dessinée par le composant* : possible techniquement, mais crée deux modèles mentaux différents entre la carte et le widget global, et le brouillon ne survivrait pas à un changement d'onglet. Écartée faute de bénéfice.
 - *Passer par les propriétés de configuration du dashboard* : le dashboard n'enregistre pas les options d'un plugin tiers. Inapplicable.
 
 ### D5 - Canal d'écriture : services Home Assistant pour l'activation, commandes WebSocket dédiées pour la configuration
@@ -206,7 +206,7 @@ Les contraintes de version sont portées aux dernières versions publiées, et u
 ## Risks / Trade-offs
 
 - **Un appareil supplémentaire par entrée** → assumé et justifié par D1 : c'est la condition de l'énumération. Le nom de l'appareil reprend celui de l'entrée pour rester lisible.
-- **Le contexte du panneau peut manquer de registres** → repli explicite (D3) : état vide pour la page globale, widget masqué pour le thermostat. Aucun tableau partiel.
+- **Le contexte du panneau peut manquer de registres** → repli explicite (D3) : état vide pour le widget global, widget masqué pour le thermostat. Aucun tableau partiel.
 - **Le changement de cible n'est pas annulable** → le refus est explicite et n'écrit rien ; la valeur précédente reste en place et l'ancienne cible peut être resélectionnée.
 - **Un titre personnalisé serait écrasé par la régénération** → aucun champ de titre libre n'existe (D6) ; le point est consigné pour une évolution future.
 - **Le bundle peut diverger de ses sources** → le bundle est livré dans le même changement et la stabilité de compilation est vérifiée avant livraison.
@@ -217,7 +217,7 @@ Les contraintes de version sont portées aux dernières versions publiées, et u
 - **Un formateur plus récent reformaterait du code existant** → hors périmètre (D13) : l'alignement porte sur la version déclarée ; le formatage du code existant reste un contrôle du dépôt et n'est pas modifié par ce changement. Le contrôle est de plus rendu en lecture seule, sans quoi il ne peut pas signaler d'écart.
 - **Un contrôle qualité de l'intégration continue incapable d'échouer** → le contrôle de formatage réécrit aujourd'hui le code au lieu de le vérifier. Rendu en lecture seule, il rapporte un écart au lieu de le masquer ; les quatre fichiers déjà non conformes deviennent alors visibles et relèvent d'un traitement du dépôt.
 - **Un enregistrement refusé pour incompatibilité de version du dashboard** → journalisé, sans bloquer l'entrée ni la réplication : la perte se limite aux surfaces de consultation.
-- **Une page globale qui écrit par elle-même surprend** → l'écriture est limitée à une bascule déjà connue par ailleurs, et chaque ligne n'agit que sur sa propre réplication.
+- **Un widget global qui écrit par lui-même surprend** → l'écriture est limitée à une bascule déjà connue par ailleurs, et chaque ligne n'agit que sur sa propre réplication.
 
 ## Migration Plan
 

@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.3.0]
+## [1.0.0]
 
 ### Breaking changes
 
@@ -29,7 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - A read-only thermostat widget and a configuration card in the VTherm
-  Dashboard, plus a global overview page listing every replication.
+  Dashboard, plus a global Overview widget listing every replication.
 - A state sensor per configuration entry, publishing the replicated thermostat,
   the target thermostat and the activation state.
 - The target thermostat can be changed from the configuration card without

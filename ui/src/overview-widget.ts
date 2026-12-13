@@ -1,24 +1,23 @@
 /**
- * The page that lists every replication of the installation.
+ * The Overview widget that lists every replication of the installation.
  *
- * The page reads the entity and device registries the dashboard already holds,
- * so it draws on the first render without asking anything to the integration:
- * no read, no loading state, no retry. It writes only through the switch of a
- * row, the very switch the integration creates for the entry, so a toggle here
- * has exactly the effect of the same gesture anywhere else.
+ * The widget reads the entity and device registries the dashboard already
+ * holds, so it draws on the first render without asking anything to the
+ * integration: no read, no loading state, no retry. It writes only through
+ * the switch of a row, the very switch the integration creates for the entry,
+ * so a toggle here has exactly the effect of the same gesture anywhere else.
  *
  * A row holds nothing but its own replication: it draws its own activation and
  * the readings of its own two climates, and touching it changes no other row.
- * No setting is shared between replications, so the page draws no global
+ * No setting is shared between replications, so the widget draws no global
  * setting either, and it holds no draft: the gesture is the write.
  *
  * A refused write is reported on the row it belongs to and nowhere else, and
  * the switch keeps showing the state the integration publishes: the row returns
  * to the real state of the replication as soon as the refusal lands.
  *
- * The dashboard draws no frame around a contribution of a plugin, and the
- * consultation surfaces draw none of their own: this page adds no card, so that
- * no frame is nested in another.
+ * The dashboard draws the card around a widget, so this element draws no
+ * `<ha-card>` and no frame of its own.
  */
 
 import { css, html, nothing } from "lit";
@@ -29,7 +28,7 @@ import type { Hass } from "@vtherm/dashboard-sdk";
 import { ReplicationElement } from "./base.js";
 import { climateReading, listReplications } from "./entities.js";
 import type { ClimateReading, Replication } from "./entities.js";
-import { formatMode, formatPreset, formatTemperature, missing } from "./format.js";
+import { formatMode, formatTemperature, missing } from "./format.js";
 import { errorCodeOf } from "./replication-api.js";
 import { t, translateOr } from "./translations.js";
 import type { MessageKey } from "./translations.js";
@@ -37,10 +36,10 @@ import type { MessageKey } from "./translations.js";
 /** The refusal drawn when the bundle has no sentence for the code it received. */
 const UNKNOWN_ERROR = "error.unknown";
 
-export class ReplicationPage extends ReplicationElement {
+export class ReplicationOverviewWidget extends ReplicationElement {
   static override styles = css`
-    /* No ha-card rule here, on purpose: the dashboard draws the frame around
-       the page, and a card drawn inside it would nest one frame in another. */
+    /* No ha-card rule here, on purpose: the dashboard draws the card around a
+       widget, and a card drawn inside it would nest one frame in another. */
     :host {
       display: block;
       box-sizing: border-box;
@@ -48,16 +47,16 @@ export class ReplicationPage extends ReplicationElement {
       color: var(--primary-text-color);
     }
     h2 {
-      font-size: 1.125rem;
+      font-size: 1rem;
       font-weight: 500;
-      margin: 0 0 12px;
+      margin: 0 0 8px;
     }
     p {
       margin: 0;
       color: var(--secondary-text-color);
     }
-    /* The nine columns of the table do not fit a phone: the table scrolls
-       inside this box, so the page itself never gains a wide scrollbar. */
+    /* The seven columns of the table do not fit a phone: the table scrolls
+       inside this box, so the Overview page itself never gains a wide scrollbar. */
     .table {
       overflow-x: auto;
     }
@@ -88,7 +87,7 @@ export class ReplicationPage extends ReplicationElement {
     td.missing {
       color: var(--secondary-text-color);
     }
-    /* On a narrow screen the nine columns of a row no longer fit side by side:
+    /* On a narrow screen the seven columns of a row no longer fit side by side:
        the table stops being a table and each row becomes a block of labelled
        values, so nothing overflows and nothing is hidden. */
     .narrow table,
@@ -160,7 +159,7 @@ export class ReplicationPage extends ReplicationElement {
     if (hass === undefined) {
       return nothing;
     }
-    return html`<h2>${t("contribution.page.title")}</h2>
+    return html`<h2>${t("overview.title")}</h2>
       ${this._body(hass)}`;
   }
 
@@ -169,10 +168,10 @@ export class ReplicationPage extends ReplicationElement {
     // The enumeration is incomplete rather than empty: a table holding the rows
     // it happened to find would read as an exact answer.
     if (replications === undefined) {
-      return this._notice(t("page.unavailable"));
+      return this._notice(t("overview.unavailable"));
     }
     if (replications.length === 0) {
-      return this._notice(t("page.empty"));
+      return this._notice(t("overview.empty"));
     }
     const readOnly = this._isAdmin
       ? nothing
@@ -188,8 +187,6 @@ export class ReplicationPage extends ReplicationElement {
               <th>${t("widget.temperature")}</th>
               <th>${t("widget.physicalMode")}</th>
               <th>${t("widget.targetMode")}</th>
-              <th>${t("widget.physicalPreset")}</th>
-              <th>${t("widget.targetPreset")}</th>
               <th>${t("widget.enabled")}</th>
             </tr>
           </thead>
@@ -223,8 +220,6 @@ export class ReplicationPage extends ReplicationElement {
       )}
       ${this._valueCell(physical, formatMode(physical.mode), "widget.physicalMode")}
       ${this._valueCell(target, formatMode(target.mode), "widget.targetMode")}
-      ${this._valueCell(physical, formatPreset(physical.preset), "widget.physicalPreset")}
-      ${this._valueCell(target, formatPreset(target.preset), "widget.targetPreset")}
       ${this._enabledCell(hass, replication)}
     </tr>`;
   }
@@ -277,7 +272,7 @@ export class ReplicationPage extends ReplicationElement {
     // page asked for: a refused write therefore reverts on the next update.
     const checked = name === undefined ? false : hass.states[name]?.state === "on";
     const error = this._errors.get(replication.entryId);
-    return html`<td class="enabled">
+    return html`<td class="enabled" data-label=${t("widget.enabled")}>
       <ha-switch
         .checked=${live(checked)}
         .disabled=${!this._isAdmin ||
@@ -336,6 +331,6 @@ export class ReplicationPage extends ReplicationElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    "vtherm-replication-page": ReplicationPage;
+    "vtherm-replication-overview": ReplicationOverviewWidget;
   }
 }

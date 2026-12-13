@@ -14,7 +14,7 @@ Enfin, le changement de climat cible n'est possible qu'en supprimant puis recré
 - Exposer, pour chaque entrée, un appareil propre au plugin et une entité d'état portant le climat physique et le climat cible, afin que l'interface puisse rapprocher un thermostat Versatile Thermostat des réplications qui le ciblent et énumérer toutes les réplications.
 - Ajouter un widget de lecture seule dans l'onglet du thermostat cible : paire source vers cible, mode et préréglage des deux climates, consigne et température, état de la réplication.
 - Ajouter une carte de configuration dans l'onglet du thermostat cible : bascule d'activation et changement du climat cible. La source reste immuable.
-- Ajouter une page globale présentant toutes les réplications dans un tableau, avec une bascule d'activation par ligne.
+- Ajouter un widget global dans `Dashboard > Overview` présentant toutes les réplications dans un tableau (source, cible, consigne, température, modes source et cible), avec une bascule d'activation par ligne.
 - Ajouter un flux d'options permettant de changer la cible d'une entrée existante sans la recréer.
 - **BREAKING** : relever le plancher de dépendance à `vtherm_api>=0.14.1` et déclarer `after_dependencies` sur `http` et `vtherm_dashboard`. Une installation dont `vtherm_api` est plus ancien devra mettre à jour cette dépendance.
 - Remplacer le harnais `pytest-homeassistant-custom-component` par `pytest-homeassistant`, désormais publié avec le cœur, et supprimer le conteneur de développement au profit d'un environnement virtuel local reproductible.
@@ -25,8 +25,8 @@ Enfin, le changement de climat cible n'est possible qu'en supprimant puis recré
 
 - `dashboard-plugin`: déclaration et enregistrement du plugin d'interface auprès du dashboard, service des ressources statiques, cycle de vie de l'enregistrement au fil des entrées, et comportement lorsque le dashboard est absent ou incompatible.
 - `replication-identity`: device propre à chaque entrée de réplication et entité d'état exposant la paire de climates, constituant la surface d'identification dont l'interface a besoin pour retrouver les réplications d'un thermostat et pour les énumérer toutes.
-- `replication-overview`: surfaces de consultation en lecture seule — le widget dans l'onglet du thermostat cible et la page globale listant toutes les réplications avec, pour chacune, la source, la cible, la consigne, la température et les modes et préréglages des deux climates.
-- `replication-dashboard-controls`: surfaces d'action du dashboard — la carte de configuration dans l'onglet du thermostat cible (bascule d'activation et changement de la cible) et la bascule d'activation par ligne de la page globale, toutes deux écrivant immédiatement sans brouillon.
+- `replication-overview`: surfaces de consultation en lecture seule — le widget dans l'onglet du thermostat cible et le widget global dans `Dashboard > Overview` listant toutes les réplications avec, pour chacune, la source, la cible, la consigne, la température et les modes des deux climates.
+- `replication-dashboard-controls`: surfaces d'action du dashboard — la carte de configuration dans l'onglet du thermostat cible (bascule d'activation et changement de la cible) et la bascule d'activation par ligne du widget global, toutes deux écrivant immédiatement sans brouillon.
 
 ### Modified Capabilities
 
@@ -43,7 +43,7 @@ Enfin, le changement de climat cible n'est possible qu'en supprimant puis recré
 - `config_flow.py` : nouveau flux d'options pour le changement de cible, avec régénération du titre.
 - Nouvelle surface WebSocket réservée aux administrateurs pour la lecture et l'écriture des paramètres éditables.
 - Nouveau projet `ui/` (TypeScript, Vite, Vitest) et bundle compilé livré dans `custom_components/vtherm_climate_replication/www/`. Aucune étape Node n'existe en intégration continue : le bundle est versionné avec ses sources.
-- Traductions françaises et anglaises du widget, de la carte, de la page globale et des messages d'erreur.
+- Traductions françaises et anglaises des widgets, de la carte et des messages d'erreur.
 - Dépendance externe : `vtherm_api>=0.14.1` et `vtherm_dashboard` (facultatif à l'exécution).
 - Plancher Home Assistant relevé à `2026.12.0` dans `hacs.json`, `pyproject.toml` et `requirements-dev.txt`, avec un test de manifeste qui vérifie la valeur et non seulement sa présence.
 - Outillage de développement : suppression du conteneur de développement, ajout d'un environnement virtuel local exclu du contrôle de version, suppression de la tâche de lancement d'une instance Home Assistant locale et de l'état runtime qu'elle écrivait, remplacement de `pytest-homeassistant-custom-component` par `pytest-homeassistant`, relèvement de la version Python minimale à celle qu'exige ce harnais, et déclaration des outils invoqués par l'intégration continue mais absents des dépendances de développement.

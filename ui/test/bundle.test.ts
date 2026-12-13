@@ -17,13 +17,17 @@ import type { HookName, PlacedEntry } from "@vtherm/dashboard-sdk";
 const PLUGIN_ID = "vtherm_climate_replication";
 
 /** The custom element tags the dashboard renders, one per contribution. */
-const TAGS = ["vtherm-replication-widget", "vtherm-replication-config", "vtherm-replication-page"];
+const TAGS = [
+    "vtherm-replication-widget",
+    "vtherm-replication-config",
+    "vtherm-replication-overview",
+];
 
 /** The hook each contribution registers on, with the identifier it declares there. */
 const CONTRIBUTIONS: readonly { readonly hook: HookName; readonly id: string }[] = [
+    { hook: "global_widget", id: `${PLUGIN_ID}.widget.overview` },
     { hook: "thermostat_widget", id: `${PLUGIN_ID}.widget.replications` },
     { hook: "thermostat_config", id: `${PLUGIN_ID}.config.replications` },
-    { hook: "global_page", id: `${PLUGIN_ID}.page.replications` },
 ];
 
 /**

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Décrit les surfaces de consultation que l'intégration ajoute au panneau Versatile Thermostat : un widget dans l'onglet du thermostat cible et une page globale présentant toutes les réplications. Ces surfaces sont en lecture seule ; elles n'écrivent aucune configuration.
+Décrit les surfaces de consultation que l'intégration ajoute au panneau Versatile Thermostat : un widget dans l'onglet du thermostat cible et un widget global dans `Dashboard > Overview` présentant toutes les réplications. Ces surfaces sont en lecture seule ; elles n'écrivent aucune configuration.
 
 ## ADDED Requirements
 
@@ -28,26 +28,26 @@ L'intégration SHALL ajouter un widget de consultation dans l'onglet de configur
 - **WHEN** le widget est rendu dans l'onglet de `climate.vtherm`
 - **THEN** il présente les deux réplications
 
-### Requirement: Page globale des réplications
+### Requirement: Widget global des réplications dans Overview
 
-L'intégration SHALL ajouter une page globale au panneau, présentant toutes les réplications dans un tableau. Chaque ligne SHALL présenter le thermostat source, le thermostat cible, la consigne de température et la température courante de la cible, le mode du thermostat source, le mode du thermostat cible, le préréglage du thermostat source et le préréglage du thermostat cible.
+L'intégration SHALL ajouter un widget global dans `Dashboard > Overview` présentant toutes les réplications dans un tableau. Chaque ligne SHALL présenter le thermostat source, le thermostat cible, la consigne de température et la température courante de la cible, le mode du thermostat source et le mode du thermostat cible. Le tableau SHALL ne pas afficher les colonnes de préréglage source ni de préréglage cible.
 
 #### Scenario: Plusieurs réplications
 
 - **GIVEN** plusieurs réplications sont configurées vers des thermostats différents
-- **WHEN** la page globale est ouverte
-- **THEN** chaque réplication apparaît sur une ligne avec ses deux thermostats, ses deux modes et ses deux préréglages
+- **WHEN** le widget global dans `Dashboard > Overview` est rendu
+- **THEN** chaque réplication apparaît sur une ligne avec ses deux thermostats, la consigne et la température de la cible, et ses deux modes, sans colonne de préréglage
 
 #### Scenario: Aucune réplication
 
 - **GIVEN** aucune réplication n'est configurée
-- **WHEN** la page globale est ouverte
+- **WHEN** le widget global est rendu
 - **THEN** un état vide explicite est affiché et le tableau n'est pas dessiné
 
 #### Scenario: Énumération incomplète
 
 - **GIVEN** le panneau ne met pas à disposition les informations permettant d'énumérer les réplications
-- **WHEN** la page globale est ouverte
+- **WHEN** le widget global est rendu
 - **THEN** un état explicite est affiché et aucun tableau partiel n'est présenté
 
 ### Requirement: États et valeur manquante explicites
@@ -86,7 +86,7 @@ Les surfaces de consultation SHALL rester lisibles sur un écran étroit, SHALL 
 
 #### Scenario: Écran étroit
 
-- **WHEN** la page globale est affichée sur un écran étroit
+- **WHEN** le widget global est affiché sur un écran étroit
 - **THEN** le contenu reste lisible et accessible sans débordement horizontal de la page
 
 #### Scenario: État de chargement et erreur

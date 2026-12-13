@@ -93,9 +93,10 @@ afterEach(() => {
 
 describe("the contributions of the plugin", () => {
     it("declares exactly the expected contributions, without an issue", () => {
+        expect(host.resolved("global_widget")).toHaveLength(1);
         expect(host.resolved("thermostat_widget")).toHaveLength(1);
         expect(host.resolved("thermostat_config")).toHaveLength(1);
-        expect(host.resolved("global_page")).toHaveLength(1);
+        expect(host.resolved("global_page")).toHaveLength(0);
         expect(host.issues()).toEqual([]);
     });
 
@@ -276,29 +277,22 @@ describe("the configuration section of the thermostat", () => {
 });
 
 /**
- * A global page, with the fields the SDK erases in `resolved`.
+ * A global widget, with the fields the SDK erases in `resolved`.
  *
- * A page is a menu entry and a component: it carries its title, its icon and
- * its group, and nothing that would let it be saved or sized like a widget.
+ * A widget lives on Dashboard > Overview: it carries its component, its grid
+ * size and its placement, and nothing that would place it in a menu.
  */
-interface PageSection {
-    readonly title: string;
-    readonly icon?: string | undefined;
-    readonly group?: string | undefined;
+interface GlobalWidget {
     readonly component: string;
+    readonly size?: unknown;
     readonly placement?: unknown;
 }
 
-/** The global pages of the plugin, as declared. */
-function pages(): readonly PageSection[] {
+/** The global widgets of the plugin, as declared. */
+function globalWidgets(): readonly GlobalWidget[] {
     return host
-        .resolved("global_page")
-        .map((entry) => entry.contribution as unknown as PageSection);
-}
-
-/** The keys the English catalog publishes. */
-function publishedKeys(): readonly string[] {
-    return Object.keys(en);
+        .resolved("global_widget")
+        .map((entry) => entry.contribution as unknown as GlobalWidget);
 }
 
 /** The fields of a contribution as the plugin declares it, `undefined` ones aside. */
@@ -308,52 +302,49 @@ function declaredFields(contribution: object): readonly string[] {
     );
 }
 
-describe("the global page of the replications", () => {
-    it("declares one page, titled with a key the catalog defines", () => {
-        const declared = pages();
-        expect(declared).toHaveLength(1);
-        expect(declared[0]?.title).toBe("contribution.page.title");
-        expect(publishedKeys()).toContain(declared[0]?.title);
+describe("the global Overview widget of the replications", () => {
+    it("declares one full-width widget on Dashboard > Overview, placed last", () => {
+        const [entry] = host.resolved("global_widget");
+        expect(entry?.id).toBe(`${PLUGIN_ID}.widget.overview`);
+        expect(entry?.size).toEqual({ columns: "full", rows: 1 });
+        expect(globalWidgets()[0]?.placement).toEqual({ last: true });
     });
 
-    it("reaches the menu of the dashboard, not the menu of a thermostat", () => {
-        // The page is global: the dashboard shows it once, in its top tab, so a
-        // page that never reaches that menu would be unreachable.
-        const titles = host
+    it("does not add an entry to the Dashboard left menu", () => {
+        // The overview table lives in Dashboard > Overview as a widget, not as
+        // a separate page under Optional features.
+        expect(host.resolved("global_page")).toHaveLength(0);
+        const pluginEntries = host
             .menu("core.top.dashboard")
-            .map((entry) => (entry.contribution as unknown as PageSection).title);
-        expect(titles).toContain("contribution.page.title");
+            .filter((entry) => entry.pluginId === PLUGIN_ID);
+        expect(pluginEntries).toHaveLength(0);
     });
 
-    it("shows the page that the dashboard renders", async () => {
-        const [page] = host.resolved("global_page");
-        if (page === undefined) {
-            throw new Error("the plugin declares no global page");
+    it("shows the widget that the dashboard renders", async () => {
+        const [widget] = host.resolved("global_widget");
+        if (widget === undefined) {
+            throw new Error("the plugin declares no global widget");
         }
-        const element = await host.render<"global_page">(page, {});
-        expect(element.shadowRoot?.textContent).toContain(
-            en["contribution.page.title"],
-        );
+        const element = await host.render<"global_widget">(widget, {});
+        expect(element.shadowRoot?.textContent).toContain(en["overview.title"]);
     });
 });
 
 describe("the write surfaces of the plugin", () => {
-    it("declares no central configuration", () => {
+    it("declares no central configuration and no extra menu pages", () => {
         // The plugin configures nothing for itself: every setting belongs to a
         // replication and is edited on the replication's thermostat.
         expect(host.resolved("general_config")).toHaveLength(0);
+        expect(host.resolved("global_page")).toHaveLength(0);
         expect(host.resolved("top_tab")).toHaveLength(0);
         expect(host.resolved("tab_page")).toHaveLength(0);
     });
 
-    it("gives the page no save action and no size", () => {
-        // A page owns its whole surface: a save button drawn by the dashboard
-        // would offer to save settings the page does not hold, and a size is a
-        // widget's notion.
-        for (const page of pages()) {
-            const fields = declaredFields(page);
+    it("gives the global widget no save action and no menu fields", () => {
+        for (const widget of globalWidgets()) {
+            const fields = declaredFields(widget);
             expect(fields).not.toContain("save_actions");
-            expect(fields).not.toContain("size");
+            expect(fields).not.toContain("group");
             expect(fields).not.toContain("tab");
         }
     });

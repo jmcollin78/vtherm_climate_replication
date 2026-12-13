@@ -18,11 +18,11 @@ import { defineHaControlMocks } from "@vtherm/dashboard-sdk/testing";
 import type { FakeHass, MockHaElement } from "@vtherm/dashboard-sdk/testing";
 import { createFakeHass } from "@vtherm/dashboard-sdk/testing";
 
-import { ReplicationPage } from "../src/replications-page.js";
+import { ReplicationOverviewWidget } from "../src/overview-widget.js";
 import { en, translations } from "../src/translations.js";
 
-/** The tag the dashboard creates for the page. */
-const TAG = "vtherm-replication-page";
+/** The tag the dashboard creates for the Overview widget. */
+const TAG = "vtherm-replication-overview";
 
 /** The target both replications of the fixture write to. */
 const TARGET = "climate.living_room";
@@ -69,7 +69,7 @@ const ATTIC_ATTRIBUTES = {
 beforeEach(() => {
     defineHaControlMocks();
     if (customElements.get(TAG) === undefined) {
-        customElements.define(TAG, ReplicationPage);
+        customElements.define(TAG, ReplicationOverviewWidget);
     }
 });
 
@@ -159,12 +159,12 @@ function fakeHass(options: { readonly isAdmin?: boolean } = {}): FakeHass {
     return hass;
 }
 
-/** Draw the page in the page, and wait for its single render. */
+/** Draw the widget in the page, and wait for its single render. */
 async function renderPage(
     hass: FakeHass,
     options: { readonly narrow?: boolean } = {},
-): Promise<ReplicationPage> {
-    const page = document.createElement(TAG) as ReplicationPage;
+): Promise<ReplicationOverviewWidget> {
+    const page = document.createElement(TAG) as ReplicationOverviewWidget;
     page.hass = hass;
     page.narrow = options.narrow === true;
     document.body.append(page);
@@ -172,18 +172,18 @@ async function renderPage(
     return page;
 }
 
-/** The text of the page, with the runs of blanks collapsed. */
-function textOf(page: ReplicationPage): string {
+/** The text of the widget, with the runs of blanks collapsed. */
+function textOf(page: ReplicationOverviewWidget): string {
     return (page.shadowRoot?.textContent ?? "").replace(/\s+/g, " ");
 }
 
 /** The rows of the table, in the order they are drawn. */
-function rowsOf(page: ReplicationPage): HTMLTableRowElement[] {
+function rowsOf(page: ReplicationOverviewWidget): HTMLTableRowElement[] {
     return Array.from(page.shadowRoot?.querySelectorAll("tbody tr") ?? []);
 }
 
 /** The columns of the header, in the order they are drawn. */
-function headersOf(page: ReplicationPage): string[] {
+function headersOf(page: ReplicationOverviewWidget): string[] {
     return Array.from(page.shadowRoot?.querySelectorAll("thead th") ?? []).map(
         (cell) => (cell.textContent ?? "").trim(),
     );
@@ -191,7 +191,9 @@ function headersOf(page: ReplicationPage): string[] {
 
 /** The cells of one row, named after the header of their column. */
 function cellsOf(row: HTMLTableRowElement): Map<string, string> {
-    const headers = headersOf(row.ownerDocument.body.querySelector(TAG) as ReplicationPage);
+    const headers = headersOf(
+        row.ownerDocument.body.querySelector(TAG) as ReplicationOverviewWidget,
+    );
     const cells = new Map<string, string>();
     headers.forEach((header, index) => {
         cells.set(header, (row.children[index]?.textContent ?? "").trim());
@@ -259,19 +261,20 @@ describe("the table of the page", () => {
         expect(cellOf(rows[1]!, en["widget.target"])).toBe("Living room");
     });
 
-    it("presents the eight readings the specification names, in a fixed order", async () => {
+    it("presents the six readings and the activation toggle, without preset columns", async () => {
         const page = await renderPage(fakeHass());
-        expect(headersOf(page)).toEqual([
+        const headers = headersOf(page);
+        expect(headers).toEqual([
             en["widget.source"],
             en["widget.target"],
             en["widget.setpoint"],
             en["widget.temperature"],
             en["widget.physicalMode"],
             en["widget.targetMode"],
-            en["widget.physicalPreset"],
-            en["widget.targetPreset"],
             en["widget.enabled"],
         ]);
+        expect(headers).not.toContain(en["widget.physicalPreset"]);
+        expect(headers).not.toContain(en["widget.targetPreset"]);
     });
 
     it("reads each row from its own pair of climates, and formats them", async () => {
@@ -289,13 +292,10 @@ describe("the table of the page", () => {
         expect(cellOf(bedroom, en["widget.temperature"])).toBe("20.4 °C");
         expect(cellOf(bedroom, en["widget.physicalMode"])).toBe(en["mode.heat"]);
         expect(cellOf(bedroom, en["widget.targetMode"])).toBe(en["mode.heat_cool"]);
-        expect(cellOf(bedroom, en["widget.physicalPreset"])).toBe(en["preset.eco"]);
-        expect(cellOf(bedroom, en["widget.targetPreset"])).toBe(en["preset.comfort"]);
 
         // The other row shares the target but none of the values of its source.
         expect(cellOf(attic, en["widget.source"])).toBe("Attic heater");
         expect(cellOf(attic, en["widget.physicalMode"])).toBe(en["mode.cool"]);
-        expect(cellOf(attic, en["widget.physicalPreset"])).toBe(en["preset.boost"]);
     });
 
     it("shows the activation each replication publishes, not a shared one", async () => {
@@ -317,21 +317,21 @@ describe("the table of the page", () => {
         const page = await renderPage(hass);
         expect(headersOf(page)[0]).toBe("Thermostat physique");
         expect(textOf(page)).toContain("Réplications");
-        expect(textOf(page)).not.toContain(en["page.unavailable"]);
+        expect(textOf(page)).not.toContain(en["overview.unavailable"]);
     });
 });
 
-describe("the states of the page", () => {
+describe("the states of the widget", () => {
     it("draws an explicit state, and no table, when Home Assistant gives no registry", async () => {
         // A bare fake hass has neither a device registry nor an entity registry.
         const page = await renderPage(createFakeHass());
-        expect(textOf(page)).toContain(en["page.unavailable"]);
+        expect(textOf(page)).toContain(en["overview.unavailable"]);
         expect(page.shadowRoot?.querySelector("table")).toBeNull();
     });
 
     it("draws an explicit state, and no table, when no replication exists", async () => {
         const page = await renderPage(createFakeHass({ devices: {}, entities: {} }));
-        expect(textOf(page)).toContain(en["page.empty"]);
+        expect(textOf(page)).toContain(en["overview.empty"]);
         expect(page.shadowRoot?.querySelector("table")).toBeNull();
     });
 
@@ -347,12 +347,11 @@ describe("the states of the page", () => {
         }
         expect(cellOf(bedroom, en["widget.source"])).toBe("Bedroom heater");
         expect(cellOf(bedroom, en["widget.physicalMode"])).toBe(en["common.missing"]);
-        expect(cellOf(bedroom, en["widget.physicalPreset"])).toBe(en["common.missing"]);
     });
 
-    it("presents an absent preset as not available, not as an empty string", async () => {
+    it("presents an absent setpoint as not available, not as zero", async () => {
         const hass = fakeHass();
-        hass.setState(PHYSICAL, "heat", { friendly_name: "Bedroom heater" });
+        hass.setState(TARGET, "heat", { friendly_name: "Living room" });
         const page = await renderPage(hass);
         const bedroom = rowsOf(page).find(
             (row) => row.dataset["entryId"] === REPLICATION_ID,
@@ -360,7 +359,8 @@ describe("the states of the page", () => {
         if (bedroom === undefined) {
             throw new Error("The row of the first replication is missing");
         }
-        expect(cellOf(bedroom, en["widget.physicalPreset"])).toBe(en["common.missing"]);
+        expect(cellOf(bedroom, en["widget.setpoint"])).toBe(en["common.missing"]);
+        expect(cellOf(bedroom, en["widget.temperature"])).toBe(en["common.missing"]);
     });
 });
 

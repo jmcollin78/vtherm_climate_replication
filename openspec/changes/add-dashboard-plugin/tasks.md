@@ -40,14 +40,14 @@
 - [x] 5.3 Exposer la commande WebSocket de lecture et d'écriture du climat cible, réservée aux administrateurs, validant l'ensemble de la requête avant toute écriture et renvoyant une erreur par champ sans mutation partielle ; vérifier avec `pytest tests/test_websocket_api.py` couvrant le refus d'un non-administrateur, un lot invalide sans écriture et un lot valide appliqué
 - [x] 5.4 Vérifier qu'un changement de cible réussi est réellement appliqué à l'instance active et pas seulement persisté, en contrôlant la réplication effective vers la nouvelle cible ; vérifier par un test unitaire qui, après une écriture réussie, change l'état du climat physique et constate la propagation vers la nouvelle cible et plus vers l'ancienne
 
-## 6. Carte de configuration et page globale
+## 6. Carte de configuration et widget global
 
 - [x] 6.1 Ajouter la carte de configuration dans l'onglet du thermostat cible : bascule d'activation et changement du climat cible, écriture immédiate sans brouillon ni action de sauvegarde, refus explicite laissant la saisie en place ; vérifier par des tests unitaires du composant couvrant la saisie, l'écriture immédiate et le refus
 - [x] 6.2 Dessiner la surface de la carte de configuration - fond, bordure, coins arrondis, marge intérieure, largeur maximale - et aligner les actions à droite, en appliquant le même cadre à tous les états, chargement, vide, erreur avec bouton de réessai et succès ; vérifier par un test de rendu couvrant chaque état et contrôlant le cadre commun
-- [x] 6.3 Ajouter la page globale présentant toutes les réplications dans un tableau : thermostat source, thermostat cible, consigne, température, mode et préréglage des deux climates, et bascule d'activation par ligne ; vérifier par des tests unitaires du composant sur un jeu de plusieurs réplications
+- [x] 6.3 Ajouter le widget global dans `Dashboard > Overview` présentant toutes les réplications dans un tableau : thermostat source, thermostat cible, consigne, température, mode des deux climates (sans les colonnes de préréglages) et bascule d'activation par ligne ; vérifier par des tests unitaires du composant sur un jeu de plusieurs réplications
 - [x] 6.4 Afficher un état vide explicite lorsque les registres d'appareils ou d'entités sont absents, plutôt qu'un tableau partiel, et adapter le tableau aux petits écrans ; vérifier par des tests unitaires couvrant l'absence des registres et une largeur d'écran réduite
-- [x] 6.5 Vérifier que la bascule d'activation de la page globale agit sur la seule réplication de sa ligne, sans rechargement de page, et que son échec est signalé ; vérifier par un test unitaire du composant avec au moins deux réplications
-- [x] 6.6 Vérifier qu'aucune surface d'écriture n'est exposée hors de l'onglet du thermostat et de la page globale, et qu'aucune configuration centrale n'existe ; vérifier par inspection des contributions déclarées dans le module d'interface
+- [x] 6.5 Vérifier que la bascule d'activation du widget global agit sur la seule réplication de sa ligne, sans rechargement de page, et que son échec est signalé ; vérifier par un test unitaire du composant avec au moins deux réplications
+- [x] 6.6 Vérifier qu'aucune surface d'écriture n'est exposée hors de l'onglet du thermostat et du widget global, et qu'aucune configuration centrale ni page de menu globale n'existe ; vérifier par inspection des contributions déclarées dans le module d'interface
 
 ## 7. Distribution et documentation
 

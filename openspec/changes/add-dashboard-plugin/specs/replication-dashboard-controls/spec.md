@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Décrit les surfaces d'action que l'intégration ajoute au panneau Versatile Thermostat : une carte de configuration dans l'onglet du thermostat cible et une bascule d'activation par ligne de la page globale. Ces surfaces écrivent immédiatement, sans brouillon, et restent la propriété de l'intégration.
+Décrit les surfaces d'action que l'intégration ajoute au panneau Versatile Thermostat : une carte de configuration dans l'onglet du thermostat cible et une bascule d'activation par ligne du widget global dans `Dashboard > Overview`. Ces surfaces écrivent immédiatement, sans brouillon, et restent la propriété de l'intégration.
 
 ## ADDED Requirements
 
@@ -25,7 +25,7 @@ L'intégration SHALL ajouter une carte de configuration dans l'onglet de chaque 
 #### Scenario: Aucune configuration centrale
 
 - **WHEN** les surfaces de l'intégration sont parcourues
-- **THEN** aucun réglage de réplication n'est proposé ailleurs que dans l'onglet du thermostat cible de cette réplication, à l'exception de la bascule d'activation par ligne de la page globale
+- **THEN** aucun réglage de réplication n'est proposé ailleurs que dans l'onglet du thermostat cible de cette réplication, à l'exception de la bascule d'activation par ligne du widget global dans `Dashboard > Overview`
 
 ### Requirement: Activation et désactivation depuis la carte
 
@@ -45,9 +45,9 @@ La carte de configuration SHALL permettre d'activer et de désactiver la réplic
 
 #### Scenario: Effet visible sur les autres surfaces
 
-- **GIVEN** la page globale est ouverte sur une autre vue du panneau
+- **GIVEN** le widget global dans `Dashboard > Overview` est ouvert sur une autre vue du panneau
 - **WHEN** l'activation d'une réplication change depuis la carte
-- **THEN** la page globale présente l'état d'activation à jour
+- **THEN** le widget global présente l'état d'activation à jour
 
 ### Requirement: Changement du climat cible
 
@@ -82,7 +82,7 @@ Les surfaces d'action SHALL appliquer chaque changement immédiatement, sans ét
 
 #### Scenario: Pas d'étape d'enregistrement
 
-- **WHEN** l'utilisateur agit sur un réglage de la carte ou sur une bascule de la page globale
+- **WHEN** l'utilisateur agit sur un réglage de la carte ou sur une bascule du widget global
 - **THEN** le changement est appliqué sans qu'aucun bouton d'enregistrement ni d'annulation ne soit nécessaire
 
 #### Scenario: Confirmation avant une action difficile à défaire
@@ -106,25 +106,25 @@ Lorsqu'une écriture est refusée, l'intégration SHALL présenter un message d'
 - **WHEN** l'écriture est tentée
 - **THEN** un message d'erreur explicite est affiché et la réplication reste inchangée
 
-### Requirement: Désactivation par ligne dans la page globale
+### Requirement: Désactivation par ligne dans le widget global
 
-La page globale SHALL permettre d'activer et de désactiver chaque réplication depuis sa ligne, avec le même effet que l'interrupteur de l'entrée et que la carte de configuration. Aucun autre réglage d'une réplication SHALL être modifiable depuis la page globale.
+Le widget global dans `Dashboard > Overview` SHALL permettre d'activer et de désactiver chaque réplication depuis sa ligne, avec le même effet que l'interrupteur de l'entrée et que la carte de configuration. Aucun autre réglage d'une réplication SHALL être modifiable depuis le widget global.
 
-#### Scenario: Bascule depuis la page globale
+#### Scenario: Bascule depuis le widget global
 
-- **GIVEN** plusieurs réplications listées dans la page globale
+- **GIVEN** plusieurs réplications listées dans le widget global
 - **WHEN** l'utilisateur bascule l'activation d'une ligne
 - **THEN** seule cette réplication change d'état et les autres restent inchangées
 
 #### Scenario: Échec d'une bascule
 
-- **GIVEN** une bascule d'activation demandée depuis la page globale
+- **GIVEN** une bascule d'activation demandée depuis le widget global
 - **WHEN** l'écriture échoue
 - **THEN** un message d'erreur explicite est présenté et la ligne revient à l'état réel de la réplication
 
 #### Scenario: Aucun autre réglage modifiable
 
-- **WHEN** la page globale est affichée
+- **WHEN** le widget global est affiché
 - **THEN** aucun climat cible, aucun climat source et aucun paramètre de réplication n'y est modifiable
 
 ### Requirement: Restriction aux administrateurs
@@ -134,7 +134,7 @@ Les surfaces d'action et les échanges qu'elles utilisent avec Home Assistant SH
 #### Scenario: Compte non administrateur
 
 - **GIVEN** un utilisateur non administrateur ouvre le panneau
-- **WHEN** il tente de changer un réglage depuis la carte ou de basculer une ligne de la page globale
+- **WHEN** il tente de changer un réglage depuis la carte ou de basculer une ligne du widget global
 - **THEN** l'écriture est refusée avec un message explicite et la réplication reste inchangée
 
 #### Scenario: Lecture autorisée sans écriture
@@ -145,7 +145,7 @@ Les surfaces d'action et les échanges qu'elles utilisent avec Home Assistant SH
 
 ### Requirement: Cohérence de l'apparence avec le dashboard
 
-La carte de configuration SHALL dessiner sa propre surface avec le fond, la bordure et les coins arrondis du dashboard, et SHALL appliquer ce cadre à tous ses états, y compris chargement, vide, erreur et succès. Le widget de consultation et la page globale SHALL ne dessiner aucun cadre propre.
+La carte de configuration SHALL dessiner sa propre surface avec le fond, la bordure et les coins arrondis du dashboard, et SHALL appliquer ce cadre à tous ses états, y compris chargement, vide, erreur et succès. Le widget de consultation et le widget global SHALL ne dessiner aucun cadre propre.
 
 #### Scenario: Cadre de la carte de configuration
 
@@ -154,7 +154,7 @@ La carte de configuration SHALL dessiner sa propre surface avec le fond, la bord
 
 #### Scenario: Cadre absent pour les surfaces de consultation
 
-- **WHEN** le widget ou la page globale sont affichés
+- **WHEN** le widget de consultation ou le widget global sont affichés
 - **THEN** aucun cadre propre n'est dessiné par l'intégration et aucun cadre n'est imbriqué dans un autre
 
 #### Scenario: État d'erreur cadré

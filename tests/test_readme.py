@@ -50,17 +50,17 @@ def test_readme_announces_the_hacs_home_assistant_floor() -> None:
 
 
 def test_readme_documents_the_three_panel_surfaces() -> None:
-    """The panel section must describe the widget, the configuration card and the global page."""
+    """The panel section must describe the widget, the configuration card and the global Overview widget."""
     section = _section(PANEL_HEADING)
     assert section is not None, f"README.md has no {PANEL_HEADING!r} section"
 
     lowered = _prose(section).lower()
-    for surface in ("widget", "configuration card", "global overview page"):
+    for surface in ("widget", "configuration card", "global overview widget"):
         assert surface in lowered, f"README.md does not document the {surface!r} surface"
 
 
 def test_readme_documents_the_read_only_consultation_surfaces() -> None:
-    """Readers must know the widget and the page do not write anything but the activation."""
+    """Readers must know both widgets do not write anything but the activation."""
     section = _section(PANEL_HEADING)
     assert section is not None
 
