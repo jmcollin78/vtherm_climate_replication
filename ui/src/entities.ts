@@ -37,6 +37,8 @@ export interface Replication {
   readonly name: string;
   /** The sensor that republishes the configuration, when the registry names one. */
   readonly sensor: string | undefined;
+  /** The switch that enables the replication, when the registry names one. */
+  readonly switch: string | undefined;
   /** The climate the replication copies from, when it published it. */
   readonly physicalClimate: string | undefined;
   /** The climate the replication writes to, when it published it. */
@@ -165,29 +167,48 @@ function entryIdOf(
 }
 
 /**
- * The sensor that republishes the configuration of a replication.
+ * The entity of a replication that belongs to a domain.
  *
- * The translation key is the documented signal; a sensor of the device is the
- * fallback for a registry that does not give the keys of the names.
+ * A replication exposes one entity per domain: a sensor that republishes the
+ * configuration and a switch that enables it. Both carry the same translation
+ * key, so the key alone cannot tell them apart; the domain of the entity is what
+ * separates them. The translation key remains the documented signal, and an
+ * entity of the device in the same domain is the fallback for a registry that
+ * does not give the keys of the names.
  */
-function sensorOf(hass: Hass, deviceId: string): string | undefined {
+function entityOf(
+  hass: Hass,
+  deviceId: string,
+  domain: "sensor" | "switch",
+): string | undefined {
   const entries = hass.entities;
   if (entries === undefined) {
     return undefined;
   }
+  const prefix = `${domain}.`;
   let fallback: string | undefined;
   for (const entry of Object.values(entries)) {
-    if (entry.device_id !== deviceId) {
+    if (entry.device_id !== deviceId || !entry.entity_id.startsWith(prefix)) {
       continue;
     }
     if (entry.translation_key === REPLICATION_KEY) {
       return entry.entity_id;
     }
-    if (fallback === undefined && entry.entity_id.startsWith("sensor.")) {
+    if (fallback === undefined) {
       fallback = entry.entity_id;
     }
   }
   return fallback;
+}
+
+/** The sensor that republishes the configuration of a replication. */
+function sensorOf(hass: Hass, deviceId: string): string | undefined {
+  return entityOf(hass, deviceId, "sensor");
+}
+
+/** The switch that enables a replication, which is the service the card calls. */
+function switchOf(hass: Hass, deviceId: string): string | undefined {
+  return entityOf(hass, deviceId, "switch");
 }
 
 /**
@@ -238,6 +259,7 @@ export function listReplications(hass: Hass): readonly Replication[] | undefined
       entryId,
       name: nameOf(hass, device.name, sensor, entryId),
       sensor,
+      switch: switchOf(hass, device.id),
       physicalClimate: textOf(state?.attributes, PHYSICAL_CLIMATE_ATTRIBUTE),
       targetClimate: textOf(state?.attributes, TARGET_CLIMATE_ATTRIBUTE),
       enabled: enabledOf(state),

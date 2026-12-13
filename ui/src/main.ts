@@ -6,8 +6,9 @@
  * registration rather than showing an empty tab.
  */
 
-import { registerUiPlugin } from "@vtherm/dashboard-sdk";
+import { CORE_MENU_GROUPS, registerUiPlugin } from "@vtherm/dashboard-sdk";
 
+import { ReplicationConfigCard } from "./config-card.js";
 import { isReplicationTarget } from "./entities.js";
 import { ReplicationWidget } from "./replication-widget.js";
 import { translations } from "./translations.js";
@@ -15,6 +16,8 @@ import { translations } from "./translations.js";
 const PLUGIN_ID = "vtherm_climate_replication";
 
 const WIDGET_TAG = "vtherm-replication-widget";
+
+const CONFIG_TAG = "vtherm-replication-config";
 
 /**
  * Define a custom element once.
@@ -30,6 +33,7 @@ function define(tag: string, element: CustomElementConstructor): void {
 }
 
 define(WIDGET_TAG, ReplicationWidget);
+define(CONFIG_TAG, ReplicationConfigCard);
 
 registerUiPlugin({
   id: PLUGIN_ID,
@@ -43,6 +47,21 @@ registerUiPlugin({
         placement: { last: true },
         // A thermostat that no replication writes to must show no empty slot:
         // the condition is the target climate naming it.
+        visible: ({ hass, thermostatId }) => isReplicationTarget(hass, thermostatId),
+      },
+    ],
+    thermostat_config: [
+      {
+        id: `${PLUGIN_ID}.config.replications`,
+        title: "contribution.card.title",
+        icon: "mdi:content-copy",
+        group: CORE_MENU_GROUPS.features,
+        component: CONFIG_TAG,
+        placement: { last: true },
+        // The card owns its whole cycle, so the footer of the tab must not draw
+        // a save button for settings it does not hold.
+        save_actions: "component",
+        // A thermostat that no replication writes to has nothing to configure.
         visible: ({ hass, thermostatId }) => isReplicationTarget(hass, thermostatId),
       },
     ],

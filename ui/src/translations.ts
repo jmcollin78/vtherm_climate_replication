@@ -31,6 +31,35 @@ export const en = {
   // -- Explanations drawn in the same frame as the content they replace ---
   "widget.unavailable": "The thermostat entities are not available yet.",
 
+  // -- The configuration card of the target thermostat tab ---
+  "contribution.card.title": "Climate replication",
+  "card.loading": "Reading the replication…",
+  "card.empty": "No replication writes to this thermostat.",
+  "card.replication": "Replication {name}",
+  "card.enabled": "Replication",
+  "card.physical": "Source thermostat",
+  "card.physicalFrozen":
+    "The source thermostat cannot be changed once the replication exists.",
+  "card.target": "Target thermostat",
+  "card.targetSaved": "The target thermostat was changed.",
+  "card.enabledDone": "The replication is enabled.",
+  "card.disabledDone": "The replication is disabled.",
+  "card.confirm":
+    "Change the target thermostat to {target}? The replication stops writing to the current target.",
+  "card.confirmAction": "Change the target",
+  "card.cancel": "Cancel",
+  "card.retry": "Retry",
+  "card.readOnly": "Only an administrator can change a replication.",
+
+  // -- The refusals of the integration, by the code it answers ---
+  "error.same_climate":
+    "The target must differ from the source thermostat.",
+  "error.target_in_use":
+    "Another replication already writes to this thermostat.",
+  "error.no_entry": "This replication no longer exists.",
+  "error.unknown_entity": "This entity does not exist.",
+  "error.unknown": "The change was refused.",
+
   // -- The modes a climate publishes ---
   "mode.off": "Off",
   "mode.heat": "Heat",
@@ -69,6 +98,36 @@ const fr = {
   "widget.on": "Activée",
   "widget.off": "Désactivée",
   "widget.unavailable": "Les entités du thermostat ne sont pas encore disponibles.",
+
+  // -- The configuration card of the target thermostat tab ---
+  "contribution.card.title": "Réplication de climat",
+  "card.loading": "Lecture de la réplication…",
+  "card.empty": "Aucune réplication n'écrit vers ce thermostat.",
+  "card.replication": "Réplication {name}",
+  "card.enabled": "Réplication",
+  "card.physical": "Thermostat source",
+  "card.physicalFrozen":
+    "Le thermostat source ne peut plus être changé une fois la réplication créée.",
+  "card.target": "Thermostat cible",
+  "card.targetSaved": "Le thermostat cible a été changé.",
+  "card.enabledDone": "La réplication est activée.",
+  "card.disabledDone": "La réplication est désactivée.",
+  "card.confirm":
+    "Changer le thermostat cible pour {target} ? La réplication cessera d'écrire vers la cible actuelle.",
+  "card.confirmAction": "Changer la cible",
+  "card.cancel": "Annuler",
+  "card.retry": "Réessayer",
+  "card.readOnly":
+    "Seul un administrateur peut modifier une réplication.",
+
+  // -- The refusals of the integration, by the code it answers ---
+  "error.same_climate":
+    "La cible doit être différente du thermostat source.",
+  "error.target_in_use":
+    "Une autre réplication écrit déjà vers ce thermostat.",
+  "error.no_entry": "Cette réplication n'existe plus.",
+  "error.unknown_entity": "Cette entité n'existe pas.",
+  "error.unknown": "Le changement a été refusé.",
 
   "mode.off": "Arrêté",
   "mode.heat": "Chauffage",
@@ -111,4 +170,15 @@ export function isMessageKey(key: string): key is MessageKey {
  */
 export function tryTranslate(key: string): string | undefined {
   return isMessageKey(key) ? t(key) : undefined;
+}
+
+/**
+ * Translate a key the catalog may not have, falling back to one it has.
+ *
+ * Used where the key is built from a code published by the server: a refusal
+ * this bundle does not know must still be shown as a sentence rather than as the
+ * name of the code, since the message is the only thing the user can act on.
+ */
+export function translateOr(key: string, fallback: MessageKey): string {
+  return isMessageKey(key) ? t(key) : t(fallback);
 }

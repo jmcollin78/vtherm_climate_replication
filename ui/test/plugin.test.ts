@@ -92,8 +92,9 @@ afterEach(() => {
 });
 
 describe("the contributions of the plugin", () => {
-    it("declares exactly the expected contribution, without an issue", () => {
+    it("declares exactly the expected contributions, without an issue", () => {
         expect(host.resolved("thermostat_widget")).toHaveLength(1);
+        expect(host.resolved("thermostat_config")).toHaveLength(1);
         expect(host.issues()).toEqual([]);
     });
 
@@ -166,5 +167,109 @@ describe("the contributions of the plugin", () => {
             thermostatId: THERMOSTAT_ID,
         });
         expect(element.shadowRoot?.textContent).toContain(en["widget.title"]);
+    });
+});
+
+
+/**
+ * A configuration section, with the fields the SDK erases in `resolved`.
+ *
+ * `resolved` returns the contribution of any hook under one erased type, so a
+ * menu entry is narrowed here: it carries its title, its icon, its group and,
+ * for a configuration hook, who draws its save actions.
+ */
+interface ConfigSection {
+    readonly title: string;
+    readonly icon?: string | undefined;
+    readonly group?: string | undefined;
+    readonly save_actions?: "component" | "dashboard" | undefined;
+    readonly placement?: unknown;
+}
+
+/** The identifier of a section and the section, as declared. */
+function configSections(): readonly {
+    readonly entry: ReturnType<typeof host.resolved>[number];
+    readonly section: ConfigSection;
+}[] {
+    return host.resolved("thermostat_config").map((entry) => ({
+        entry,
+        section: entry.contribution as unknown as ConfigSection,
+    }));
+}
+
+describe("the configuration section of the thermostat", () => {
+    it("titles the section with a key the catalog defines", () => {
+        for (const { section } of configSections()) {
+            // A title is a key, not a literal: the dashboard shows the raw key
+            // when the catalog does not define it.
+            expect(section.title).toBe("contribution.card.title");
+            expect(Object.keys(en)).toContain(section.title);
+        }
+    });
+
+    it("joins the optional features of the thermostat", () => {
+        for (const { section } of configSections()) {
+            // Copying a thermostat is an optional capability: it belongs with the
+            // sections the user turns on, not with the mandatory settings.
+            expect(section.group).toBe("core:features");
+            expect(section.icon).toBe("mdi:content-copy");
+        }
+    });
+
+    it("draws its own actions, since it holds no draft", () => {
+        for (const { section } of configSections()) {
+            // The card writes immediately: a save button drawn by the dashboard
+            // would offer to save a draft that does not exist.
+            expect(section.save_actions).toBe("component");
+        }
+    });
+
+    it("places the section last in the menu of the thermostat", () => {
+        for (const { section } of configSections()) {
+            expect(section.placement).toEqual({ last: true });
+        }
+    });
+
+    it("draws no section on a thermostat no replication writes to", () => {
+        const sections = host.resolved("thermostat_config");
+        expect(host.visible(sections, contextOf(THERMOSTAT_ID))).toHaveLength(0);
+    });
+
+    it("draws the section on the thermostat a replication writes to", () => {
+        registerReplication();
+        const sections = host.resolved("thermostat_config");
+        expect(host.visible(sections, contextOf(THERMOSTAT_ID))).toHaveLength(1);
+    });
+
+    it("draws no section on another thermostat when a replication writes to this one", () => {
+        registerReplication();
+        const sections = host.resolved("thermostat_config");
+        expect(host.visible(sections, contextOf("entry-unknown"))).toHaveLength(0);
+    });
+
+    it("draws the section of a thermostat whose replication is disabled", () => {
+        // The card also turns the replication back on: hiding it on a disabled
+        // replication would leave no way to re-enable it from the thermostat.
+        registerReplication({ enabled: false });
+        const sections = host.resolved("thermostat_config");
+        expect(host.visible(sections, contextOf(THERMOSTAT_ID))).toHaveLength(1);
+    });
+
+    it("shows the section of a thermostat that the dashboard renders", async () => {
+        registerReplication();
+        const [section] = host.resolved("thermostat_config");
+        if (section === undefined) {
+            throw new Error("the plugin declares no configuration section");
+        }
+        const element = await host.render<"thermostat_config">(section, {
+            thermostatId: THERMOSTAT_ID,
+            values: {},
+            centralValues: {},
+            errors: {},
+            proposeChanges: () => undefined,
+        });
+        expect(element.shadowRoot?.textContent).toContain(
+            en["contribution.card.title"],
+        );
     });
 });
