@@ -2,144 +2,144 @@
 
 ## Purpose
 
-Décrit comment une entrée de configuration relie un thermostat physique à un climate Versatile Thermostat et lui transmet les évolutions de mode HVAC, de préréglage et de consigne de température observées sur le thermostat physique.
+Describes how a configuration entry links a physical thermostat to a Versatile Thermostat climate entity and forwards changes in HVAC mode, preset mode, and target temperature observed on the physical thermostat.
 
 ## Requirements
 
-### Requirement: Traitement des événements d'état du thermostat physique
+### Requirement: Physical thermostat state event processing
 
-Lorsqu'un événement de changement d'état du thermostat physique est reçu avec un état précédent et un nouvel état connus, le système SHALL évaluer et transmettre les évolutions dans l'ordre suivant : mode HVAC, puis préréglage, puis consigne de température. Les événements sans état précédent ou sans nouvel état SHALL être ignorés.
+When a state-change event from the physical thermostat is received with a known previous state and a known new state, the system SHALL evaluate and forward changes in the following order: HVAC mode, then preset mode, then target temperature. Events without a previous state or without a new state SHALL be ignored.
 
-#### Scenario: Premier état ou suppression du thermostat physique
+#### Scenario: First state or removal of the physical thermostat
 
-- **WHEN** un événement de changement d'état est reçu sans état précédent ou sans nouvel état
-- **THEN** aucune action n'est appelée sur le VTherm cible
+- **WHEN** a state-change event is received with no previous state or no new state
+- **THEN** no action is called on the target VTherm
 
-#### Scenario: Ordre de transmission sur changement multiple
+#### Scenario: Forwarding order on simultaneous changes
 
-- **GIVEN** une réplication active entre `climate.physique` et `climate.vtherm` qui supporte `PRESET_MODE`
-- **WHEN** `climate.physique` change simultanément de mode HVAC et de préréglage
-- **THEN** `climate.set_hvac_mode` est appelée avant `climate.set_preset_mode`
+- **GIVEN** an active replication between `climate.physical` and `climate.vtherm` which supports `PRESET_MODE`
+- **WHEN** `climate.physical` changes both HVAC mode and preset mode simultaneously
+- **THEN** `climate.set_hvac_mode` is called before `climate.set_preset_mode`
 
-### Requirement: Transmission du mode HVAC
+### Requirement: HVAC mode forwarding
 
-Le système SHALL transmettre au climate Versatile Thermostat cible toute évolution du mode HVAC du thermostat physique. Le mode retenu est l'attribut `hvac_mode` lorsqu'il est présent, sinon l'état de l'entité physique. La transmission s'effectue par l'action `climate.set_hvac_mode` avec le nouveau mode.
+The system SHALL forward any HVAC mode change of the physical thermostat to the target Versatile Thermostat climate entity. The mode used is the `hvac_mode` attribute when present, otherwise the state of the physical entity. Forwarding uses the `climate.set_hvac_mode` action with the new mode.
 
-#### Scenario: Changement de mode chauffage vers froid
+#### Scenario: Mode change from heat to cool
 
-- **GIVEN** une réplication active entre `climate.physique` et `climate.vtherm`
-- **WHEN** `climate.physique` passe du mode `heat` au mode `cool`
-- **THEN** l'action `climate.set_hvac_mode` est appelée sur `climate.vtherm` avec `hvac_mode: cool`
+- **GIVEN** an active replication between `climate.physical` and `climate.vtherm`
+- **WHEN** `climate.physical` transitions from `heat` to `cool`
+- **THEN** `climate.set_hvac_mode` is called on `climate.vtherm` with `hvac_mode: cool`
 
-#### Scenario: Mode HVAC inchangé
+#### Scenario: Unchanged HVAC mode
 
-- **WHEN** le mode HVAC du thermostat physique est identique à l'état précédent
-- **THEN** aucune action de mode n'est appelée sur le VTherm
+- **WHEN** the physical thermostat's HVAC mode is identical to the previous state
+- **THEN** no mode action is called on the VTherm
 
-#### Scenario: Mode HVAC absent
+#### Scenario: Missing HVAC mode
 
-- **WHEN** la nouvelle valeur du mode HVAC est nulle
-- **THEN** aucune action de mode n'est appelée sur le VTherm
+- **WHEN** the new HVAC mode value is null
+- **THEN** no mode action is called on the VTherm
 
-### Requirement: Transmission du préréglage
+### Requirement: Preset mode forwarding
 
-Le système SHALL transmettre au VTherm cible les changements de préréglage du thermostat physique uniquement lorsque le VTherm cible déclare la fonctionnalité `PRESET_MODE`. La transmission s'effectue par l'action `climate.set_preset_mode`, avec le préréglage du thermostat physique ou `none` lorsque celui-ci n'expose aucun préréglage.
+The system SHALL forward preset mode changes from the physical thermostat to the target VTherm only when the target VTherm declares the `PRESET_MODE` feature. Forwarding uses the `climate.set_preset_mode` action, with the physical thermostat's preset or `none` when the physical thermostat exposes no preset.
 
-#### Scenario: Préréglage supporté par le VTherm
+#### Scenario: Preset supported by the VTherm
 
-- **GIVEN** un VTherm cible qui supporte `PRESET_MODE`
-- **WHEN** le préréglage du thermostat physique passe de `eco` à `boost`
-- **THEN** l'action `climate.set_preset_mode` est appelée sur le VTherm cible avec `preset_mode: boost`
+- **GIVEN** a target VTherm that supports `PRESET_MODE`
+- **WHEN** the physical thermostat's preset changes from `eco` to `boost`
+- **THEN** `climate.set_preset_mode` is called on the target VTherm with `preset_mode: boost`
 
-#### Scenario: Préréglage non supporté par le VTherm
+#### Scenario: Preset not supported by the VTherm
 
-- **GIVEN** un VTherm cible qui ne déclare pas `PRESET_MODE`
-- **WHEN** le préréglage du thermostat physique change
-- **THEN** aucune action `climate.set_preset_mode` n'est appelée sur le VTherm cible
+- **GIVEN** a target VTherm that does not declare `PRESET_MODE`
+- **WHEN** the physical thermostat's preset changes
+- **THEN** no `climate.set_preset_mode` action is called on the target VTherm
 
-#### Scenario: Thermostat physique sans préréglage
+#### Scenario: Physical thermostat with no preset
 
-- **GIVEN** un VTherm cible qui supporte `PRESET_MODE`
-- **WHEN** le thermostat physique expose un préréglage vide alors qu'il en avait un auparavant
-- **THEN** l'action `climate.set_preset_mode` est appelée avec `preset_mode: none`
+- **GIVEN** a target VTherm that supports `PRESET_MODE`
+- **WHEN** the physical thermostat exposes an empty preset after previously having one
+- **THEN** `climate.set_preset_mode` is called with `preset_mode: none`
 
-### Requirement: Transmission de la consigne de température
+### Requirement: Target temperature forwarding
 
-Le système SHALL transmettre au VTherm cible toute évolution de la consigne `temperature` du thermostat physique, par l'action `climate.set_temperature`. Lorsqu'un changement de préréglage est appliqué au VTherm cible, la consigne exposée à ce moment SHALL être mémorisée jusqu'au prochain changement de consigne ou de préréglage, afin d'ignorer une seule fois la consigne identique induite par ce préréglage.
+The system SHALL forward any change to the `temperature` setpoint of the physical thermostat to the target VTherm via the `climate.set_temperature` action. When a preset change is applied to the target VTherm, the setpoint exposed at that moment SHALL be remembered until the next setpoint or preset change, in order to ignore once the identical setpoint induced by that preset.
 
-#### Scenario: Consigne modifiée manuellement
+#### Scenario: Manually changed setpoint
 
-- **GIVEN** une réplication active et le préréglage inchangé
-- **WHEN** la consigne du thermostat physique passe de 21.5 °C à 22.0 °C
-- **THEN** l'action `climate.set_temperature` est appelée sur le VTherm cible avec `temperature: 22.0`
+- **GIVEN** an active replication with an unchanged preset
+- **WHEN** the physical thermostat's setpoint changes from 21.5 °C to 22.0 °C
+- **THEN** `climate.set_temperature` is called on the target VTherm with `temperature: 22.0`
 
-#### Scenario: Consigne induite par un changement de préréglage
+#### Scenario: Setpoint induced by a preset change
 
-- **GIVEN** le préréglage passe de `eco` à `boost` et la consigne passe de 19.0 °C à 21.5 °C dans le même événement
-- **WHEN** la réplication traite cet événement
-- **THEN** seule l'action `climate.set_preset_mode` est appelée, sans `climate.set_temperature` pour 21.5 °C
+- **GIVEN** the preset changes from `eco` to `boost` and the setpoint changes from 19.0 °C to 21.5 °C in the same event
+- **WHEN** the replication processes this event
+- **THEN** only `climate.set_preset_mode` is called, without `climate.set_temperature` for 21.5 °C
 
-#### Scenario: Consigne suivante non liée au préréglage
+#### Scenario: Subsequent setpoint unrelated to the preset
 
-- **GIVEN** une consigne de 21.5 °C déjà ignorée après un changement de préréglage
-- **WHEN** la consigne du thermostat physique passe à 22.0 °C
-- **THEN** l'action `climate.set_temperature` est appelée avec `temperature: 22.0`
+- **GIVEN** a 21.5 °C setpoint was already ignored after a preset change
+- **WHEN** the physical thermostat's setpoint changes to 22.0 °C
+- **THEN** `climate.set_temperature` is called with `temperature: 22.0`
 
-#### Scenario: Consigne accompagnant un préréglage non supporté
+#### Scenario: Setpoint accompanying an unsupported preset
 
-- **GIVEN** un VTherm cible qui ne déclare pas `PRESET_MODE`
-- **WHEN** le préréglage et la consigne du thermostat physique changent dans le même événement
-- **THEN** la consigne est transmise par `climate.set_temperature`, aucune consigne n'étant alors absorbée par le préréglage
+- **GIVEN** a target VTherm that does not declare `PRESET_MODE`
+- **WHEN** the physical thermostat's preset and setpoint change in the same event
+- **THEN** the setpoint is forwarded via `climate.set_temperature`, since no setpoint is absorbed by the preset
 
-#### Scenario: Consigne absente
+#### Scenario: Missing setpoint
 
-- **WHEN** la nouvelle valeur de consigne est nulle
-- **THEN** aucune action `climate.set_temperature` n'est appelée
+- **WHEN** the new setpoint value is null
+- **THEN** no `climate.set_temperature` action is called
 
-### Requirement: Association au VTherm cible
+### Requirement: Binding to the target VTherm
 
-Le système SHALL associer la réplication au climate cible désigné par son `entity_id`, et SHALL retenter cette association à chaque événement du thermostat physique et à chaque resynchronisation tant que l'entité cible n'est pas disponible dans le domaine `climate`.
+The system SHALL bind the replication to the target climate identified by its `entity_id`, and SHALL retry this binding on each physical thermostat event and on each resynchronization as long as the target entity is not available in the `climate` domain.
 
-#### Scenario: Entité cible disponible au démarrage
+#### Scenario: Target entity available at startup
 
-- **GIVEN** `climate.vtherm` existe dans le domaine `climate`
-- **WHEN** l'entrée de configuration est chargée puis que le thermostat physique change d'état
-- **THEN** les évolutions sont transmises à `climate.vtherm`
+- **GIVEN** `climate.vtherm` exists in the `climate` domain
+- **WHEN** the configuration entry is loaded and the physical thermostat changes state
+- **THEN** the changes are forwarded to `climate.vtherm`
 
-#### Scenario: Entité cible indisponible puis disponible
+#### Scenario: Target entity unavailable then available
 
-- **GIVEN** `climate.vtherm` n'existe pas encore au chargement de l'entrée
-- **WHEN** le thermostat physique change d'état alors que `climate.vtherm` est absente
-- **THEN** aucune action n'est appelée et l'association réussit lors d'un changement d'état ultérieur une fois `climate.vtherm` disponible
+- **GIVEN** `climate.vtherm` does not exist yet when the entry is loaded
+- **WHEN** the physical thermostat changes state while `climate.vtherm` is absent
+- **THEN** no action is called and binding succeeds on a subsequent state change once `climate.vtherm` becomes available
 
-### Requirement: Réplication suspendue
+### Requirement: Suspended replication
 
-Lorsque la réplication est désactivée pour l'entrée de configuration, le système SHALL ignorer les changements du thermostat physique sans appeler aucune action sur le VTherm cible.
+When replication is disabled for the configuration entry, the system SHALL ignore changes from the physical thermostat without calling any action on the target VTherm.
 
-#### Scenario: Événement reçu réplication désactivée
+#### Scenario: Event received while replication is disabled
 
-- **GIVEN** la réplication de l'entrée est désactivée
-- **WHEN** le thermostat physique change de mode, de préréglage et de consigne
-- **THEN** aucune action n'est appelée sur le VTherm cible
+- **GIVEN** replication for the entry is disabled
+- **WHEN** the physical thermostat changes mode, preset, and setpoint
+- **THEN** no action is called on the target VTherm
 
-### Requirement: Resynchronisation complète
+### Requirement: Full resynchronization
 
-Sur demande, le système SHALL appliquer le mode HVAC, puis le préréglage (si le VTherm cible déclare `PRESET_MODE`), puis la consigne courants du thermostat physique au VTherm cible, sans comparer avec un état précédent et sans absorber la consigne après le préréglage. Les valeurs absentes (`None`) SHALL être ignorées, et la resynchronisation SHALL ne rien faire si l'état du thermostat physique est indisponible ou si l'association au VTherm cible échoue.
+On demand, the system SHALL apply the physical thermostat's current HVAC mode, then preset mode (if the target VTherm declares `PRESET_MODE`), then target temperature to the target VTherm, without comparing against a previous state and without absorbing the setpoint after the preset. Missing values (`None`) SHALL be ignored, and resynchronization SHALL do nothing if the physical thermostat's state is unavailable or if binding to the target VTherm fails.
 
-#### Scenario: Resynchronisation d'un état complet
+#### Scenario: Resynchronization of a complete state
 
-- **GIVEN** le thermostat physique est en `heat`, préréglage `eco`, consigne 19.0 °C et le VTherm cible supporte `PRESET_MODE`
-- **WHEN** une resynchronisation complète est demandée
-- **THEN** `climate.set_hvac_mode`, `climate.set_preset_mode` puis `climate.set_temperature` sont appelées dans cet ordre avec ces valeurs
+- **GIVEN** the physical thermostat is in `heat` mode, `eco` preset, 19.0 °C setpoint, and the target VTherm supports `PRESET_MODE`
+- **WHEN** a full resynchronization is requested
+- **THEN** `climate.set_hvac_mode`, `climate.set_preset_mode`, and `climate.set_temperature` are called in that order with those values
 
-#### Scenario: Resynchronisation sans support de préréglage
+#### Scenario: Resynchronization without preset support
 
-- **GIVEN** le thermostat physique est en `heat`, préréglage `eco`, consigne 19.0 °C et le VTherm cible ne déclare pas `PRESET_MODE`
-- **WHEN** une resynchronisation complète est demandée
-- **THEN** `climate.set_hvac_mode` puis `climate.set_temperature` sont appelées, sans `climate.set_preset_mode`
+- **GIVEN** the physical thermostat is in `heat` mode, `eco` preset, 19.0 °C setpoint, and the target VTherm does not declare `PRESET_MODE`
+- **WHEN** a full resynchronization is requested
+- **THEN** `climate.set_hvac_mode` then `climate.set_temperature` are called, without `climate.set_preset_mode`
 
-#### Scenario: Resynchronisation sans état physique
+#### Scenario: Resynchronization without physical state
 
-- **GIVEN** le thermostat physique n'a aucun état connu
-- **WHEN** une resynchronisation complète est demandée
-- **THEN** aucune action n'est appelée
+- **GIVEN** the physical thermostat has no known state
+- **WHEN** a full resynchronization is requested
+- **THEN** no action is called

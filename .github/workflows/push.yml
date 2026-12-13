@@ -30,5 +30,7 @@ jobs:
             - uses: "actions/setup-python@v5"
               with:
                   python-version: "3.14"
-            - run: python3 -m pip install "black>=24.0,<25.0"
-            - run: black .
+            - run: python3 -m pip install "black>=24.0"
+            # --check keeps the step read-only: a rewriting run always succeeds
+            # and can therefore never report a formatting deviation.
+            - run: black --check .

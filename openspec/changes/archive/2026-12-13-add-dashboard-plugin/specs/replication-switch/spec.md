@@ -1,0 +1,58 @@
+# Spec Delta
+
+## MODIFIED Requirements
+
+### Requirement: One switch per entry
+
+The system SHALL create a single switch per configuration entry, bound to that entry with a unique identifier equal to the entry's `entry_id`, named after the entry title followed by the `replication` suffix, and given the `mdi:content-copy` icon. The switch SHALL be attached to a device dedicated to the entry, distinct from the target Versatile Thermostat's device, so that replication is discoverable independently of any thermostat known to the dashboard.
+
+#### Scenario: Switch created on entry load
+
+- **GIVEN** an entry titled `Physical -> VTherm`
+- **WHEN** the entry is loaded
+- **THEN** a switch `switch.physical_vtherm_replication` exists with the `mdi:content-copy` icon and a unique identifier equal to `entry_id`
+
+#### Scenario: Switch removed on unload
+
+- **WHEN** the entry is unloaded
+- **THEN** the switch for that entry is no longer active in the platform
+
+#### Scenario: Dedicated device per entry
+
+- **GIVEN** a loaded replication entry
+- **WHEN** the device registry is inspected
+- **THEN** a device identified by the integration domain and the entry's `entry_id` exists and hosts the entry's switch
+
+#### Scenario: Device distinct from the target thermostat
+
+- **GIVEN** a replication entry targeting `climate.vtherm`
+- **WHEN** the device registry is inspected
+- **THEN** the replication device is distinct from the target Versatile Thermostat's device and the target device hosts no entity of this integration
+
+#### Scenario: Switch name after target change
+
+- **GIVEN** an entry whose title mentions the previous target
+- **WHEN** the entry's target climate changes
+- **THEN** the entry title and the switch name reflect the new target while the unique identifier remains unchanged
+
+### Requirement: Re-enabling and resynchronization
+
+Turning on the switch SHALL enable replication and immediately trigger a full resynchronization of the target VTherm with the physical thermostat's current state. Re-enabling SHALL replicate to the entry's current target climate, including after a target change.
+
+#### Scenario: Turning off then back on
+
+- **GIVEN** the switch was turned off after active replication
+- **WHEN** the switch is turned back on
+- **THEN** the physical thermostat's current HVAC mode, preset (if supported), and setpoint are applied to the target VTherm
+
+#### Scenario: Turn-on called on already-on switch
+
+- **GIVEN** the switch is already in the `on` state
+- **WHEN** the turn-on command is invoked on the switch
+- **THEN** a full resynchronization of the target VTherm is triggered
+
+#### Scenario: Re-enabling after target change
+
+- **GIVEN** the entry's target climate changed and replication is suspended
+- **WHEN** the switch is turned back on
+- **THEN** resynchronization applies to the new target climate and no longer to the previous target

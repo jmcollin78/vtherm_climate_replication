@@ -2,87 +2,111 @@
 
 ## Purpose
 
-Fournit, pour chaque entrée de configuration, un interrupteur unique qui active ou suspend la réplication à chaud et qui force une resynchronisation complète du climate Versatile Thermostat cible à sa réactivation.
+Provides, for each configuration entry, a single switch that enables or suspends replication live and forces a full resynchronization of the target Versatile Thermostat climate entity upon re-enabling.
 
 ## Requirements
 
-### Requirement: Un interrupteur par entrée
+### Requirement: One switch per entry
 
-Le système SHALL créer un seul interrupteur par entrée de configuration, rattaché à cette entrée par un identifiant unique égal à `entry_id` de l'entrée, nommé d'après le titre de l'entrée suivi du suffixe `replication`, et doté de l'icône `mdi:content-copy`.
+The system SHALL create a single switch per configuration entry, bound to that entry with a unique identifier equal to the entry's `entry_id`, named after the entry title followed by the `replication` suffix, and given the `mdi:content-copy` icon. The switch SHALL be attached to a device dedicated to the entry, distinct from the target Versatile Thermostat's device, so that replication is discoverable independently of any thermostat known to the dashboard.
 
-#### Scenario: Interrupteur créé au chargement de l'entrée
+#### Scenario: Switch created on entry load
 
-- **GIVEN** une entrée intitulée `Physical -> VTherm`
-- **WHEN** l'entrée est chargée
-- **THEN** un interrupteur `switch.physical_vtherm_replication` existe avec l'icône `mdi:content-copy` et un identifiant unique égal à l'`entry_id`
+- **GIVEN** an entry titled `Physical -> VTherm`
+- **WHEN** the entry is loaded
+- **THEN** a switch `switch.physical_vtherm_replication` exists with the `mdi:content-copy` icon and a unique identifier equal to `entry_id`
 
-#### Scenario: Interrupteur retiré au déchargement
+#### Scenario: Switch removed on unload
 
-- **WHEN** l'entrée est déchargée
-- **THEN** l'interrupteur de cette entrée n'est plus actif dans la plateforme
+- **WHEN** the entry is unloaded
+- **THEN** the switch for that entry is no longer active in the platform
 
-### Requirement: Réplication active par défaut
+#### Scenario: Dedicated device per entry
 
-L'interrupteur SHALL être allumé à la création de l'entrée de configuration, et la réplication SHALL être active tant qu'il reste allumé.
+- **GIVEN** a loaded replication entry
+- **WHEN** the device registry is inspected
+- **THEN** a device identified by the integration domain and the entry's `entry_id` exists and hosts the entry's switch
 
-#### Scenario: Nouvelle entrée
+#### Scenario: Device distinct from the target thermostat
 
-- **WHEN** une entrée de configuration est créée puis chargée
-- **THEN** l'interrupteur est à l'état `on` et les changements du thermostat physique sont transmis au VTherm cible
+- **GIVEN** a replication entry targeting `climate.vtherm`
+- **WHEN** the device registry is inspected
+- **THEN** the replication device is distinct from the target Versatile Thermostat's device and the target device hosts no entity of this integration
 
-### Requirement: Suspension immédiate
+#### Scenario: Switch name after target change
 
-L'extinction de l'interrupteur SHALL désactiver la réplication immédiatement, sans décharger l'entrée de configuration.
+- **GIVEN** an entry whose title mentions the previous target
+- **WHEN** the entry's target climate changes
+- **THEN** the entry title and the switch name reflect the new target while the unique identifier remains unchanged
 
-#### Scenario: Extinction puis changement du thermostat physique
+### Requirement: Replication active by default
 
-- **GIVEN** la réplication est active
-- **WHEN** l'interrupteur est éteint puis le thermostat physique change de mode, de préréglage et de consigne
-- **THEN** aucune action n'est appelée sur le VTherm cible
+The switch SHALL be on when the configuration entry is created, and replication SHALL be active as long as it remains on.
 
-### Requirement: Réactivation et resynchronisation
+#### Scenario: New entry
 
-L'allumage de l'interrupteur SHALL activer la réplication et déclencher immédiatement une resynchronisation complète du VTherm cible avec l'état courant du thermostat physique.
+- **WHEN** a configuration entry is created and loaded
+- **THEN** the switch is in the `on` state and changes from the physical thermostat are forwarded to the target VTherm
 
-#### Scenario: Extinction puis rallumage
+### Requirement: Immediate suspension
 
-- **GIVEN** l'interrupteur a été éteint après une réplication active
-- **WHEN** l'interrupteur est rallumé
-- **THEN** le mode HVAC, le préréglage (si supporté) et la consigne courants du thermostat physique sont appliqués au VTherm cible
+Turning off the switch SHALL disable replication immediately, without unloading the configuration entry.
 
-#### Scenario: Appel d'allumage sur interrupteur déjà allumé
+#### Scenario: Turning off then physical thermostat change
 
-- **GIVEN** l'interrupteur est déjà à l'état `on`
-- **WHEN** la commande d'allumage est invoquée sur l'interrupteur
-- **THEN** une resynchronisation complète du VTherm cible est déclenchée
+- **GIVEN** replication is active
+- **WHEN** the switch is turned off and the physical thermostat then changes mode, preset, and setpoint
+- **THEN** no action is called on the target VTherm
 
-### Requirement: Restauration de l'état de l'interrupteur
+### Requirement: Re-enabling and resynchronization
 
-L'interrupteur SHALL restaurer son dernier état connu au redémarrage de Home Assistant, de sorte qu'une réplication laissée suspendue le reste. Seul un dernier état `on` SHALL réactiver la réplication ; tout autre dernier état connu (`off`, `unknown`, `unavailable`) SHALL laisser la réplication inactive. La restauration SHALL définir l'état logique de la réplication sans déclencher de resynchronisation.
+Turning on the switch SHALL enable replication and immediately trigger a full resynchronization of the target VTherm with the physical thermostat's current state. Re-enabling SHALL replicate to the entry's current target climate, including after a target change.
 
-#### Scenario: Redémarrage avec réplication suspendue
+#### Scenario: Turning off then back on
 
-- **GIVEN** l'interrupteur était à l'état `off` avant l'arrêt de Home Assistant
-- **WHEN** Home Assistant redémarre et charge l'entrée
-- **THEN** l'interrupteur est à l'état `off` et la réplication reste inactive
+- **GIVEN** the switch was turned off after active replication
+- **WHEN** the switch is turned back on
+- **THEN** the physical thermostat's current HVAC mode, preset (if supported), and setpoint are applied to the target VTherm
 
-#### Scenario: Redémarrage avec dernier état indisponible ou inconnu
+#### Scenario: Turn-on called on already-on switch
 
-- **GIVEN** le dernier état enregistré de l'interrupteur était `unavailable` ou `unknown`
-- **WHEN** Home Assistant redémarre et charge l'entrée
-- **THEN** l'interrupteur est à l'état `off` et la réplication reste inactive sans resynchronisation
+- **GIVEN** the switch is already in the `on` state
+- **WHEN** the turn-on command is invoked on the switch
+- **THEN** a full resynchronization of the target VTherm is triggered
 
-#### Scenario: Redémarrage avec réplication active
+#### Scenario: Re-enabling after target change
 
-- **GIVEN** l'interrupteur était à l'état `on` avant l'arrêt de Home Assistant
-- **WHEN** Home Assistant redémarre et charge l'entrée
-- **THEN** l'interrupteur est à l'état `on` et la réplication est active sans déclencher de resynchronisation
+- **GIVEN** the entry's target climate changed and replication is suspended
+- **WHEN** the switch is turned back on
+- **THEN** resynchronization applies to the new target climate and no longer to the previous target
 
-### Requirement: Commandes synchrones refusées
+### Requirement: Switch state restoration
 
-L'entité interrupteur SHALL refuser les commandes synchrones `turn_on` et `turn_off` en levant une erreur explicite, l'intégration exigeant des opérations asynchrones.
+The switch SHALL restore its last known state on Home Assistant restart, so that a replication left suspended stays suspended. Only a last state of `on` SHALL re-enable replication; any other last known state (`off`, `unknown`, `unavailable`) SHALL leave replication inactive. Restoration SHALL set the logical replication state without triggering resynchronization.
 
-#### Scenario: Appel synchrone
+#### Scenario: Restart with suspended replication
 
-- **WHEN** un appelant invoque `turn_on` ou `turn_off` de façon synchrone
-- **THEN** une erreur est levée et l'état de la réplication reste inchangé
+- **GIVEN** the switch was in the `off` state before Home Assistant stopped
+- **WHEN** Home Assistant restarts and loads the entry
+- **THEN** the switch is in the `off` state and replication remains inactive
+
+#### Scenario: Restart with unavailable or unknown last state
+
+- **GIVEN** the switch's last recorded state was `unavailable` or `unknown`
+- **WHEN** Home Assistant restarts and loads the entry
+- **THEN** the switch is in the `off` state and replication remains inactive without resynchronization
+
+#### Scenario: Restart with active replication
+
+- **GIVEN** the switch was in the `on` state before Home Assistant stopped
+- **WHEN** Home Assistant restarts and loads the entry
+- **THEN** the switch is in the `on` state and replication is active without triggering resynchronization
+
+### Requirement: Synchronous commands refused
+
+The switch entity SHALL refuse synchronous `turn_on` and `turn_off` calls by raising an explicit error, as the integration requires asynchronous operations.
+
+#### Scenario: Synchronous call
+
+- **WHEN** a caller invokes `turn_on` or `turn_off` synchronously
+- **THEN** an error is raised and the replication state remains unchanged

@@ -31,9 +31,22 @@ Each replication entry also creates a switch entity. This switch can be used to 
 
 Before installing this integration, make sure that:
 
+- Home Assistant `2026.12.0` or newer is installed
 - Versatile Thermostat is already installed in Home Assistant
 - the physical thermostat you want to mirror is available as a climate entity
 - the target Versatile Thermostat is already created and available as a climate entity
+
+The `vtherm_api` dependency is installed automatically; it must be `0.14.1` or newer.
+
+The VTherm Dashboard is optional, and `0.4.0` or newer is needed when it is present. It then adds
+the panel surfaces described below. Without it the replication behaves exactly the same and no
+warning is logged; the plugin registers itself the next time Home Assistant restarts after the
+dashboard is installed.
+
+## Changelog
+
+Release notes, including breaking changes and the minimum supported versions, are
+published in [CHANGELOG.md](CHANGELOG.md).
 
 ## Installation
 
@@ -74,11 +87,113 @@ After the integration is configured:
 - change the preset on the physical thermostat to update the VTherm when presets are supported
 - use the replication switch entity to enable or disable forwarding at runtime
 
+## The VTherm Dashboard panel
+
+When the VTherm Dashboard is installed, the integration contributes three surfaces to it. They are
+all scoped to a single replication: there is no central configuration page, and no replication
+setting is offered anywhere else than in the tab of the thermostat it targets.
+
+### The read-only widget, in the target thermostat's tab
+
+A widget is added to the configuration tab of every Versatile Thermostat that is the target of at
+least one replication. It shows, per replication writing to that thermostat:
+
+- the source and target thermostats
+- the HVAC mode and the preset of both thermostats
+- the target setpoint and the current temperature
+- whether the replication is enabled
+
+A thermostat that no replication targets shows no widget at all — no empty slot is drawn. Two
+replications to the same target are both listed.
+
+### The configuration card, in the target thermostat's tab
+
+A card in the same tab lets you act on that replication:
+
+- enable or disable it, with the same effect as the replication switch entity; enabling triggers a
+  full resynchronization from the physical thermostat
+- change the target thermostat without deleting and recreating the configuration entry, unless the
+  chosen thermostat is already the target of another replication
+
+The card draws its own framed `ha-card`, in every state — loading, empty, error and success — and
+writes immediately. With several replications targeting the same thermostat, each one gets its own
+card.
+
+### The global Overview widget
+
+A widget in **Dashboard > Overview** lists every replication in a table: source thermostat, target
+thermostat, target setpoint, target current temperature, source mode and target mode. The
+activation of each replication can be toggled from its row; nothing else is editable there. With no
+replication configured, the widget states it explicitly instead of drawing an empty table.
+
+### Reading the surfaces
+
+- A value that cannot be read — an entity that is `unavailable` or `unknown` — is shown as not
+  available. It is never shown as `0`, as `false` or as a default value.
+- A replication whose target thermostat is missing or unavailable is left unchanged: a write that
+  cannot be applied does not modify the replication.
+- A refused input — for example a target thermostat that already belongs to another replication —
+  is reported with an explicit message and the value you typed is kept so you can correct it.
+- Writes are reserved to administrators. A non-administrator still sees both widgets, read-only,
+  and the write controls are absent or inactive.
+
+The panel module is served by the integration itself, from
+`/vtherm_climate_replication_static/vtherm-climate-replication.js`, with a query string carrying the
+integration version so that a Home Assistant upgrade reloads the new module instead of a cached one.
+The module bundles its dependencies and requests nothing from a third party.
+
+## Changing an existing configuration
+
+The physical thermostat is the identity of a configuration entry: it cannot be changed. The only
+documented way to move a replication to another physical thermostat is to delete the entry and
+create a new one.
+
+The target thermostat, on the other hand, can be changed on a live entry, either from the
+configuration card or from the entry's options, without losing the replication or its activation
+state. The change is refused when the chosen thermostat is already the target of another entry; both
+entries are then left untouched.
+
 ## Notes
 
-- The integration adds a switch platform only.
+- The integration adds a switch platform and a sensor platform. The sensor publishes the replication pair and its activation state.
 - Replication is enabled by default when a configuration entry is created.
 - Turning replication back on triggers a full state resynchronization from the physical thermostat to the target VTherm.
+
+## Development
+
+The development environment is a local virtual environment built from the metadata declared in the
+repository. No container and no devcontainer is involved, and no Home Assistant instance has to be
+started: the whole test suite runs against a simulated Home Assistant environment, and the panel
+surfaces are exercised against a simulated dashboard host.
+
+Python `3.14.2` or newer is required, matching `requires-python` in `pyproject.toml`.
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+```
+
+Then the same checks the CI runs:
+
+```bash
+.venv/bin/python -m pytest -q                       # Python test suite
+.venv/bin/black --check custom_components tests     # formatting, read-only
+```
+
+The interface project under `ui/` is a separate Node project, requiring Node `20.19` or newer:
+
+```bash
+cd ui
+npm ci
+npm run typecheck   # tsc --noEmit
+npm test            # vitest run
+npm run build       # writes the bundle into custom_components/.../www/
+```
+
+`npm run build` regenerates the committed bundle
+`custom_components/vtherm_climate_replication/www/vtherm-climate-replication.js`; it is built from
+`ui/` sources and checked in, so a change in the interface sources has to be followed by a rebuild
+and the resulting artifact has to be committed with it.
 
 # Contributions are welcome!
 

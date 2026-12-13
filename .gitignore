@@ -87,6 +87,14 @@ ipython_config.py
 #   intended to run in multiple environments; otherwise, check them in:
 # .python-version
 
+# virtualenv / venv
+#   The local development environment is rebuilt from the declared metadata
+#   (requirements-dev.txt and pyproject.toml), so it is never committed.
+.venv/
+venv/
+env/
+ENV/
+
 # pipenv
 #   According to pypa/pipenv#598, it is recommended to include Pipfile.lock in version control.
 #   However, in case of collaboration, if having platform-specific dependencies or dependencies
@@ -199,3 +207,9 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# UI project
+#   `ui/package-lock.json` is committed so that the build is reproducible, while
+#   the installed dependencies are rebuilt from it. `ui/dist/` is not used: the
+#   bundle is written into the folder served by the component, which is committed.
+node_modules/

@@ -16,7 +16,7 @@ from homeassistant.components.climate.const import (
 )
 from homeassistant.components.climate.const import DOMAIN as CLIMATE_DOMAIN
 from homeassistant.const import ATTR_ENTITY_ID, ATTR_TEMPERATURE
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.vtherm_climate_replication.const import (
     DATA_PHYSICAL_CLIMATE,

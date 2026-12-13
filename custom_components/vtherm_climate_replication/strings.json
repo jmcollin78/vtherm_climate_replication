@@ -17,5 +17,32 @@
     "abort": {
       "already_configured": "This climate replication is already configured."
     }
+  },
+  "entity": {
+    "sensor": {
+      "replication": {
+        "name": "Replication"
+      }
+    },
+    "switch": {
+      "replication": {
+        "name": "Replication"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Change the target climate",
+        "description": "The physical thermostat is fixed. Deleting this replication and creating a new one is the only way to change it.",
+        "data": {
+          "target_climate": "Versatile Thermostat climate"
+        }
+      }
+    },
+    "error": {
+      "same_climate": "The target cannot be the physical thermostat it mirrors.",
+      "target_in_use": "Another replication already drives this climate. Delete that replication first."
+    }
   }
 }
