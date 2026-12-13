@@ -70,3 +70,75 @@ Thermostat with the replications targeting it, and it is the only place where th
 running state of a replication can be inspected. The three tests cited above prove
 its published values, its stable identity and its reaction to activation, which is
 what the line is meant to check.
+
+## 4. Repository controls
+
+Task 8.2 replays the four controls the repository defines — formatter check, Python
+test suite, UI typecheck and UI test suite — on an environment rebuilt from the
+declared metadata only, and establishes that the formatter check *reports* the state
+of the code instead of silently rewriting it.
+
+### 4.1 The controls on the working environment
+
+| Control | Command | Exit | Result |
+|---|---|---|---|
+| Formatter check | `black --check .` | 0 | 24 files would be left unchanged |
+| Python tests | `.venv/bin/python -m pytest -q` | 0 | 115 passed, 71 warnings |
+| UI typecheck | `cd ui && npm run typecheck` | 0 | no errors |
+| UI tests | `cd ui && npm test` | 0 | 159 passed, 7 files |
+
+`git status --short` is empty before and after each of them, so none of the controls
+writes to the tree.
+
+### 4.2 The formatter check reports, it does not rewrite
+
+A check that rewrote the code could never fail, so it would prove nothing; `design.md`
+D13 records that reasoning, and two tests encode it:
+`tests/test_manifest.py::test_formatter_reports_compliance_and_deviation` and
+`tests/test_manifest.py::test_repository_is_formatter_conformant`.
+
+The behaviour was also demonstrated directly. A formatting deviation was introduced
+in `custom_components/vtherm_climate_replication/pairing.py` (an unformatted
+`X=1` assignment following the imports) and the control replayed:
+
+| Step | Command | Exit | Output |
+|---|---|---|---|
+| Deviation introduced | `black --check .` | **1** | `would reformat …/pairing.py` — 1 file would be reformatted, 23 left unchanged |
+| Deviation still in the file afterwards | `git status --short` | 0 | `M …/pairing.py` — the check had not touched it |
+| Deviation reverted | `black --check .` | 0 | 24 files would be left unchanged |
+
+The failing run names the offending file and leaves its content exactly as it found
+it, which is what makes the control able to fail.
+
+### 4.3 Rebuilt from the declared metadata
+
+The environment was rebuilt from `requirements-dev.txt` and `pyproject.toml` alone —
+a fresh virtual environment, no reuse of the existing `.venv` — and the UI
+dependencies from `ui/package-lock.json` after `ui/node_modules` was removed. The
+controls were then replayed there.
+
+| Step | Command | Result |
+|---|---|---|
+| Python environment | `python3 -m venv /tmp/replay82/.venv` | Python 3.14.7 |
+| Python dependencies | `/tmp/replay82/.venv/bin/pip install -r requirements-dev.txt` | exit 0 — Home Assistant 2026.12.2, pytest 9.2.0, black 26.12.0, vtherm_api 0.14.1, pytest-homeassistant 2026.12.2 |
+| Python tests | `…/replay82/.venv/bin/python -m pytest -q` | **115 passed**, 71 warnings |
+| Formatter check | `…/replay82/.venv/bin/black --check .` | exit 0 — 24 files would be left unchanged |
+| UI dependencies | `rm -rf ui/node_modules && cd ui && npm ci` | exit 0 |
+| UI typecheck | `cd ui && npm run typecheck` | exit 0 — no errors |
+| UI tests | `cd ui && npm test` | **159 passed**, 7 files |
+| Bundle | `cd ui && npm run build` | 67.64 kB, gzip 18.94 kB |
+
+The rebuilt toolchain also reproduces the shipped bundle byte for byte:
+`www/vtherm-climate-replication.js` hashes to
+`f441b7d3358172f8e1e552ea1b6e5a6e862774109d09ba423573dfdfbdf9534e` (67 644 bytes),
+the same digest as the committed file, and `git status --short` stays empty
+afterwards. The build is therefore a function of the declared metadata and the
+sources, not of the machine state that happened to produce the committed file.
+
+### 4.4 Recorded environment limitation
+
+The declared dependencies do not pin a patch-level Python for development: the
+working environment runs 3.14.10 while the rebuilt one runs 3.14.7, both satisfying
+`requires-python = ">=3.14.2"`. Every control returns the same result on either, so
+the difference is immaterial to the grid, and it is recorded here rather than
+silenced.

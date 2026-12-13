@@ -60,7 +60,7 @@
 ## 8. Vérification par tests automatisés
 
 - [x] 8.1 Exécuter la grille de vérification sur l'environnement Home Assistant simulé, sans instance réelle ni serveur de test - panneau absent, accès direct à froid, thermostat compatible, thermostat sans cible compatible, rechargement d'une entrée puis de la dernière, présence de plusieurs plugins d'interface, diagnostics, édition valide, édition invalide, sauvegarde réussie, options préexistantes, compte non administrateur, désactivation puis réactivation de la fonctionnalité, changement de langue, poste et mobile, redémarrage de Home Assistant, mise à jour depuis une version sans carte, mise à jour du bundle - et consigner pour chaque ligne le résultat et la preuve produite par le test
-- [ ] 8.2 Exécuter les contrôles du dépôt - le contrôle de formatage, les tests du paquet Python et les tests du projet d'interface - sur un environnement reconstruit depuis les métadonnées déclarées, et consigner leurs résultats ; vérifier que toutes les commandes passent, que le contrôle de formatage rapporte l'état réel du code au lieu de le réécrire silencieusement, et qu'un écart de formatage introduit volontairement le fait échouer
+- [x] 8.2 Exécuter les contrôles du dépôt - le contrôle de formatage, les tests du paquet Python et les tests du projet d'interface - sur un environnement reconstruit depuis les métadonnées déclarées, et consigner leurs résultats ; vérifier que toutes les commandes passent, que le contrôle de formatage rapporte l'état réel du code au lieu de le réécrire silencieusement, et qu'un écart de formatage introduit volontairement le fait échouer
 
 ## Workflow follow-up
 
