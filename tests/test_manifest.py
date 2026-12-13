@@ -22,6 +22,10 @@ PYPROJECT_PATH = Path("pyproject.toml")
 TESTS_PATH = Path("tests")
 CI_WORKFLOW_PATH = Path(".github/workflows/testus.yaml")
 STYLE_WORKFLOW_PATH = Path(".github/workflows/push.yml")
+CONFIG_FLOW_PATH = Path("custom_components/vtherm_climate_replication/config_flow.py")
+PAIRING_PATH = Path("custom_components/vtherm_climate_replication/pairing.py")
+STRINGS_PATH = Path("custom_components/vtherm_climate_replication/strings.json")
+TRANSLATIONS_DIR = Path("custom_components/vtherm_climate_replication/translations")
 
 # Distribution of the formatter the CI style job invokes.
 FORMATTER_DISTRIBUTION = "black"
@@ -36,6 +40,28 @@ def _parse_version(text: str) -> tuple[int, ...]:
 
 def _load_manifest() -> dict:
     return json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+
+
+def _flatten(node: dict, prefix: str = "") -> dict[str, object]:
+    """Flatten a translation tree into a mapping of dotted keys to their leaves."""
+    leaves: dict[str, object] = {}
+    for key, value in node.items():
+        dotted = f"{prefix}.{key}" if prefix else key
+        if isinstance(value, dict):
+            leaves.update(_flatten(value, dotted))
+        else:
+            leaves[dotted] = value
+    return leaves
+
+
+def _catalogs() -> dict[str, dict[str, object]]:
+    """Return the flattened catalogs, by the name of the file that holds them."""
+    sources = {
+        "strings.json": STRINGS_PATH,
+        "translations/en.json": TRANSLATIONS_DIR / "en.json",
+        "translations/fr.json": TRANSLATIONS_DIR / "fr.json",
+    }
+    return {name: _flatten(json.loads(path.read_text(encoding="utf-8"))) for name, path in sources.items()}
 
 
 def test_manifest_domain_matches_package() -> None:
@@ -271,3 +297,60 @@ def test_platforms_match_the_lifecycle_contract() -> None:
     from custom_components.vtherm_climate_replication.const import PLATFORMS
 
     assert sorted(PLATFORMS) == ["sensor", "switch"]
+
+
+def test_translations_share_the_same_keys() -> None:
+    """English and French must define exactly the same keys, in every block."""
+    catalogs = _catalogs()
+    english = set(catalogs["translations/en.json"])
+    french = set(catalogs["translations/fr.json"])
+
+    assert french - english == set(), f"French defines keys English does not: {sorted(french - english)}"
+    assert english - french == set(), f"French is missing keys defined in English: {sorted(english - french)}"
+
+
+def test_strings_json_is_the_source_of_the_english_translations() -> None:
+    """The integration's strings.json and its generated English catalog must agree."""
+    catalogs = _catalogs()
+
+    assert catalogs["strings.json"] == catalogs["translations/en.json"]
+
+
+def test_translation_values_are_never_blank() -> None:
+    """A blank value would ship an empty label instead of a readable one."""
+    for name, catalog in _catalogs().items():
+        for key, value in catalog.items():
+            assert isinstance(value, str), f"{name}: {key} is not a string but {type(value).__name__}"
+            assert value.strip(), f"{name}: {key} is blank"
+
+
+def test_every_message_the_config_flows_can_raise_is_translated() -> None:
+    """Each step, error and abort reason the flows produce must have a message."""
+    source = CONFIG_FLOW_PATH.read_text(encoding="utf-8")
+    config_flow, options_flow = source.split("class VthermClimateReplicationOptionsFlow", 1)
+
+    steps = {
+        "config": sorted(set(re.findall(r'step_id="([^"]+)"', config_flow))),
+        "options": sorted(set(re.findall(r'step_id="([^"]+)"', options_flow))),
+    }
+    errors = sorted(set(re.findall(r'errors\["base"\] = "([^"]+)"', config_flow)))
+    aborts = sorted(set(re.findall(r'reason="([^"]+)"', config_flow)))
+    # The options flow reports whatever validate_target() decided, so its codes are pairing.py's.
+    refusal_errors = sorted(set(re.findall(r'^ERROR_[A-Z_]+ = "([^"]+)"$', PAIRING_PATH.read_text(encoding="utf-8"), re.MULTILINE)))
+
+    assert steps["config"] and steps["options"], "The flows declare no step"
+    assert errors, "The config flow raises no literal error"
+    assert refusal_errors, "The pairing module declares no refusal"
+    for name, catalog in _catalogs().items():
+        for flow, flow_steps in steps.items():
+            for step in flow_steps:
+                assert f"{flow}.step.{step}.title" in catalog, f"{name}: no title for the {flow} step {step}"
+                assert f"{flow}.step.{step}.description" in catalog, f"{name}: no description for the {flow} step {step}"
+                data_prefix = f"{flow}.step.{step}.data."
+                assert any(key.startswith(data_prefix) for key in catalog), f"{name}: no field label for the {flow} step {step}"
+        for error in errors:
+            assert f"config.error.{error}" in catalog, f"{name}: the {error} error is not translated"
+        for error in refusal_errors:
+            assert f"options.error.{error}" in catalog, f"{name}: the {error} refusal is not translated"
+        for abort in aborts:
+            assert f"config.abort.{abort}" in catalog, f"{name}: the {abort} abort reason is not translated"

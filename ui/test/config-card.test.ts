@@ -624,8 +624,79 @@ describe("an account that may not write", () => {
     });
 });
 
+/** The catalog of a language the plugin ships, as the runtime holds it. */
+function catalogOf(language: string): Record<string, unknown> {
+    return (translations.catalogs[language] ?? {}) as Record<string, unknown>;
+}
+
+/** Tell whether a catalog value is blank, in any of the shapes the SDK allows. */
+function isBlank(value: unknown): boolean {
+    if (typeof value === "string") return value.trim().length === 0;
+    if (typeof value === "object" && value !== null) {
+        const forms = Object.values(value as Record<string, unknown>);
+        return forms.length === 0 || forms.some((text) => isBlank(text));
+    }
+    return true;
+}
+
+/** The `{name}` tokens of a sentence, in the order the SDK substitutes them. */
+function placeholdersOf(sentence: string): string[] {
+    return [...sentence.matchAll(/\{(\w+)\}/g)].map((match) => match[1] ?? "").sort();
+}
+
 describe("the catalogs", () => {
     it("translate every label the card asks for", async () => {
         await assertCompleteTranslations(translations, ["fr"]);
+    });
+
+    it("leave no label blank", () => {
+        for (const [language, catalog] of [
+            ["en", en as Record<string, unknown>],
+            ["fr", catalogOf("fr")],
+        ] as const) {
+            for (const [key, value] of Object.entries(catalog)) {
+                expect(isBlank(value), `${language}: ${key}`).toBe(false);
+            }
+        }
+    });
+
+    it("keep every placeholder of the English sentence in the French one", () => {
+        const french = catalogOf("fr");
+        for (const [key, value] of Object.entries(en as Record<string, unknown>)) {
+            if (typeof value !== "string") continue;
+            const expected = placeholdersOf(value);
+            if (expected.length === 0) continue;
+            const translated = french[key];
+            expect(typeof translated, `fr: ${key}`).toBe("string");
+            // A dropped {name} would print the sentence with a hole in it.
+            expect(placeholdersOf(translated as string), `fr: ${key}`).toEqual(expected);
+        }
+    });
+
+    it("name every mode a thermostat can publish", () => {
+        const modes = ["off", "heat", "cool", "heat_cool", "auto", "dry", "fan_only"];
+        const french = catalogOf("fr");
+        for (const mode of modes) {
+            expect(Object.hasOwn(en, `mode.${mode}`), `mode.${mode}`).toBe(true);
+            expect(Object.hasOwn(french, `mode.${mode}`), `fr: mode.${mode}`).toBe(true);
+        }
+    });
+
+    it("name every preset VTherm can publish", () => {
+        const presets = ["none", "frost", "eco", "comfort", "boost", "safety", "power", "activity", "ac", "away"];
+        const french = catalogOf("fr");
+        for (const preset of presets) {
+            expect(Object.hasOwn(en, `preset.${preset}`), `preset.${preset}`).toBe(true);
+            expect(Object.hasOwn(french, `preset.${preset}`), `fr: preset.${preset}`).toBe(true);
+        }
+    });
+
+    it("name every refusal a surface can receive", () => {
+        const codes = ["same_climate", "target_in_use", "no_entry", "unknown_entity", "unknown"];
+        const french = catalogOf("fr");
+        for (const code of codes) {
+            expect(Object.hasOwn(en, `error.${code}`), `error.${code}`).toBe(true);
+            expect(Object.hasOwn(french, `error.${code}`), `fr: error.${code}`).toBe(true);
+        }
     });
 });

@@ -55,7 +55,7 @@
 - [x] 7.2 Vérifier que l'archive de distribution contient le module compilé et que le module est servi avec le bon type et sans erreur 404 ; vérifier par construction d'une archive locale et par un test unitaire qui charge le module compilé dans un environnement de test d'interface simulé et constate son exécution sans erreur
 - [x] 7.3 Vérifier que le bundle livré correspond bien aux sources présentes dans le dépôt ; vérifier en recompilant depuis un arbre propre et en comparant le résultat au fichier livré
 - [x] 7.4 Documenter l'usage du panneau - surfaces disponibles, prérequis de version incluant la version minimale de Home Assistant `2026.12.0`, absence de configuration centrale, immuabilité du climat physique et changement de cible - dans la documentation de l'intégration, ainsi que la façon de reconstruire l'environnement de développement et de rejouer la suite de tests sans conteneur ; vérifier que les commandes et chemins cités existent réellement, que les commandes documentées s'exécutent sur un environnement reconstruit depuis les métadonnées déclarées, et que la version annoncée correspond à celle de `hacs.json`
-- [ ] 7.5 Vérifier que les traductions françaises et anglaises couvrent tous les libellés, statuts et erreurs des nouvelles surfaces ; vérifier par un test de parité des clés entre les deux fichiers de traduction
+- [x] 7.5 Vérifier que les traductions françaises et anglaises couvrent tous les libellés, statuts et erreurs des nouvelles surfaces ; vérifier par un test de parité des clés entre les deux fichiers de traduction
 
 ## 8. Vérification par tests automatisés
 
