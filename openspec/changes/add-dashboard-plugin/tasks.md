@@ -47,7 +47,7 @@
 - [x] 6.3 Ajouter la page globale présentant toutes les réplications dans un tableau : thermostat source, thermostat cible, consigne, température, mode et préréglage des deux climates, et bascule d'activation par ligne ; vérifier par des tests unitaires du composant sur un jeu de plusieurs réplications
 - [x] 6.4 Afficher un état vide explicite lorsque les registres d'appareils ou d'entités sont absents, plutôt qu'un tableau partiel, et adapter le tableau aux petits écrans ; vérifier par des tests unitaires couvrant l'absence des registres et une largeur d'écran réduite
 - [x] 6.5 Vérifier que la bascule d'activation de la page globale agit sur la seule réplication de sa ligne, sans rechargement de page, et que son échec est signalé ; vérifier par un test unitaire du composant avec au moins deux réplications
-- [ ] 6.6 Vérifier qu'aucune surface d'écriture n'est exposée hors de l'onglet du thermostat et de la page globale, et qu'aucune configuration centrale n'existe ; vérifier par inspection des contributions déclarées dans le module d'interface
+- [x] 6.6 Vérifier qu'aucune surface d'écriture n'est exposée hors de l'onglet du thermostat et de la page globale, et qu'aucune configuration centrale n'existe ; vérifier par inspection des contributions déclarées dans le module d'interface
 
 ## 7. Distribution et documentation
 
