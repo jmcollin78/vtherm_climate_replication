@@ -213,3 +213,5 @@ __marimo__/
 #   the installed dependencies are rebuilt from it. `ui/dist/` is not used: the
 #   bundle is written into the folder served by the component, which is committed.
 node_modules/
+
+.homeassistant/
