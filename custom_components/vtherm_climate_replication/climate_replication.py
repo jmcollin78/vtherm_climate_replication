@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable
 
 from homeassistant.components.climate.const import (
@@ -15,7 +16,7 @@ from homeassistant.components.climate.const import (
 )
 from homeassistant.components.climate.const import DOMAIN as CLIMATE_DOMAIN
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import ATTR_TEMPERATURE
+from homeassistant.const import ATTR_TEMPERATURE, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import (
     Event,
     EventStateChangedData,
@@ -28,6 +29,9 @@ from homeassistant.helpers.event import async_track_state_change_event
 from vtherm_api import PluginClimate
 
 from .const import DATA_ENABLED, DATA_PHYSICAL_CLIMATE, DATA_TARGET_CLIMATE, DOMAIN
+
+_LOGGER = logging.getLogger(__name__)
+_UNUSABLE_SOURCE_STATES = {STATE_UNAVAILABLE, STATE_UNKNOWN}
 
 
 class ClimateReplication:
@@ -63,12 +67,21 @@ class ClimateReplication:
         if physical_state is None:
             return
 
+        if physical_state.state in _UNUSABLE_SOURCE_STATES:
+            _LOGGER.debug("Skipping resynchronization: %s is %s", physical_state.entity_id, physical_state.state)
+            return
+
         if not self._link_to_target_vtherm():
             return
 
-        await self._async_apply_hvac_mode(physical_state)
-        await self._async_apply_preset(physical_state)
-        await self._async_apply_target_temperature(physical_state)
+        await self._async_apply_source_state(physical_state)
+
+    async def _async_apply_source_state(self, state: State) -> None:
+        """Apply a complete source state without comparing previous attributes."""
+        self._pending_preset_temperature = None
+        await self._async_apply_hvac_mode(state)
+        await self._async_apply_preset(state)
+        await self._async_apply_target_temperature(state)
 
     @property
     def _runtime_data(self) -> dict:
@@ -128,7 +141,15 @@ class ClimateReplication:
         if old_state is None or new_state is None:
             return
 
+        if new_state.state in _UNUSABLE_SOURCE_STATES:
+            _LOGGER.debug("Skipping replication: %s is %s", new_state.entity_id, new_state.state)
+            return
+
         if not self._link_to_target_vtherm():
+            return
+
+        if old_state.state in _UNUSABLE_SOURCE_STATES:
+            await self._async_apply_source_state(new_state)
             return
 
         await self._async_replicate_hvac_mode(old_state, new_state)

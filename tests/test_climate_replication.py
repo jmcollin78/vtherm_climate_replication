@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from unittest.mock import AsyncMock, MagicMock, call, patch
 
+import pytest
 from homeassistant.components.climate import ClimateEntityFeature
 from homeassistant.components.climate.const import (
     ATTR_HVAC_MODE,
@@ -15,7 +16,12 @@ from homeassistant.components.climate.const import (
     HVACMode,
 )
 from homeassistant.components.climate.const import DOMAIN as CLIMATE_DOMAIN
-from homeassistant.const import ATTR_ENTITY_ID, ATTR_TEMPERATURE
+from homeassistant.const import (
+    ATTR_ENTITY_ID,
+    ATTR_TEMPERATURE,
+    STATE_UNAVAILABLE,
+    STATE_UNKNOWN,
+)
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.vtherm_climate_replication.const import (
@@ -519,8 +525,9 @@ async def test_switch_turn_on_resyncs_full_state_in_order(hass) -> None:
         ]
 
 
-async def test_resync_without_physical_state_does_nothing(hass) -> None:
-    """Resynchronization should do nothing when the physical climate has no state."""
+@pytest.mark.parametrize("source_state", [None, STATE_UNAVAILABLE, STATE_UNKNOWN])
+async def test_resync_without_usable_physical_state_does_nothing(hass, source_state: str | None) -> None:
+    """Resynchronization should wait for a usable physical climate state."""
     fake_vtherm = FakeVtherm("climate.vtherm")
     hass.data[CLIMATE_DOMAIN] = FakeClimateComponent(fake_vtherm)
 
@@ -544,6 +551,14 @@ async def test_resync_without_physical_state_does_nothing(hass) -> None:
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
+        if source_state is not None:
+            hass.states.async_set(
+                "climate.physical",
+                source_state,
+                {ATTR_HVAC_MODE: HVACMode.HEAT, ATTR_PRESET_MODE: "eco", ATTR_TEMPERATURE: 19.0},
+            )
+            await hass.async_block_till_done()
+
         await hass.services.async_call(
             "switch",
             "turn_on",
@@ -553,6 +568,50 @@ async def test_resync_without_physical_state_does_nothing(hass) -> None:
         await hass.async_block_till_done()
 
         plugin.call_linked_vtherm_action.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("unusable_state", "retains_attributes"),
+    [(STATE_UNAVAILABLE, False), (STATE_UNKNOWN, True)],
+)
+async def test_replication_resumes_after_source_recovers(hass, unusable_state: str, retains_attributes: bool) -> None:
+    """Ignore unusable states and synchronize on recovery, even with retained attributes."""
+    fake_vtherm = FakeVtherm("climate.vtherm")
+    hass.data[CLIMATE_DOMAIN] = FakeClimateComponent(fake_vtherm)
+
+    with patch("custom_components.vtherm_climate_replication.climate_replication.PluginClimate") as plugin_climate_cls:
+        plugin = plugin_climate_cls.return_value
+        plugin.linked_vtherm = fake_vtherm
+        plugin.call_linked_vtherm_action = AsyncMock()
+
+        entry = MockConfigEntry(
+            domain=DOMAIN,
+            title="Physical -> VTherm",
+            data={
+                DATA_PHYSICAL_CLIMATE: "climate.physical",
+                DATA_TARGET_CLIMATE: "climate.vtherm",
+            },
+        )
+        entry.add_to_hass(hass)
+        assert await hass.config_entries.async_setup(entry.entry_id)
+
+        hass.states.async_set("climate.physical", HVACMode.HEAT, {ATTR_HVAC_MODE: HVACMode.HEAT, ATTR_PRESET_MODE: "eco", ATTR_TEMPERATURE: 19.0})
+        await hass.async_block_till_done()
+
+        recovered_attributes = {ATTR_PRESET_MODE: "boost", ATTR_TEMPERATURE: 21.5}
+        if retains_attributes:
+            recovered_attributes[ATTR_HVAC_MODE] = HVACMode.OFF
+        hass.states.async_set("climate.physical", unusable_state, recovered_attributes if retains_attributes else {})
+        await hass.async_block_till_done()
+        plugin.call_linked_vtherm_action.assert_not_awaited()
+
+        hass.states.async_set("climate.physical", HVACMode.OFF, recovered_attributes)
+        await hass.async_block_till_done()
+        assert plugin.call_linked_vtherm_action.await_args_list == [
+            call(SERVICE_SET_HVAC_MODE, {ATTR_HVAC_MODE: HVACMode.OFF}),
+            call(SERVICE_SET_PRESET_MODE, {ATTR_PRESET_MODE: "boost"}),
+            call(SERVICE_SET_TEMPERATURE, {ATTR_TEMPERATURE: 21.5}),
+        ]
 
 
 async def test_unload_stops_replicating_changes(hass) -> None:

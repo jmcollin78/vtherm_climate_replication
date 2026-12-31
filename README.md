@@ -25,7 +25,9 @@ The integration currently replicates:
 - Target temperature
 - Preset mode when the target VTherm supports presets
 
-Each replication entry also creates a switch entity. This switch can be used to temporarily disable replication without removing the configuration entry. When the switch is turned on again, the target VTherm is immediately resynchronized with the current state of the physical thermostat.
+Each replication entry also creates a switch entity. This switch can be used to temporarily disable replication without removing the configuration entry. When the switch is turned on again, the target VTherm is resynchronized with the current state of the physical thermostat if that state is readable.
+
+While the physical thermostat reports `unavailable` or `unknown`, no updates are sent to the target. If replication is enabled, the target is resynchronized when the source reports a usable state again.
 
 ## Requirements
 
@@ -157,7 +159,7 @@ entries are then left untouched.
 
 - The integration adds a switch platform and a sensor platform. The sensor publishes the replication pair and its activation state.
 - Replication is enabled by default when a configuration entry is created.
-- Turning replication back on triggers a full state resynchronization from the physical thermostat to the target VTherm.
+- Turning replication back on triggers a full resynchronization once the physical thermostat reports a usable state.
 
 ## Development
 
