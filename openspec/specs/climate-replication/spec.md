@@ -8,7 +8,7 @@ Describes how a configuration entry links a physical thermostat to a Versatile T
 
 ### Requirement: Physical thermostat state event processing
 
-When a state-change event from the physical thermostat is received with a known previous state and a known new state, the system SHALL evaluate and forward changes in the following order: HVAC mode, then preset mode, then target temperature. Events without a previous state or without a new state SHALL be ignored.
+When a state-change event from the physical thermostat is received with a previous state and a new state, the system SHALL evaluate and forward changes in the following order: HVAC mode, then preset mode, then target temperature. Events without a previous state or without a new state SHALL be ignored, as SHALL events whose new state is `unavailable` or `unknown`.
 
 #### Scenario: First state or removal of the physical thermostat
 
@@ -20,6 +20,11 @@ When a state-change event from the physical thermostat is received with a known 
 - **GIVEN** an active replication between `climate.physical` and `climate.vtherm` which supports `PRESET_MODE`
 - **WHEN** `climate.physical` changes both HVAC mode and preset mode simultaneously
 - **THEN** `climate.set_hvac_mode` is called before `climate.set_preset_mode`
+
+#### Scenario: Source thermostat is unavailable or unknown
+
+- **WHEN** the new source state is `unavailable` or `unknown`
+- **THEN** no action is called on the target VTherm, even if source attributes are present
 
 ### Requirement: HVAC mode forwarding
 
@@ -33,7 +38,7 @@ The system SHALL forward any HVAC mode change of the physical thermostat to the 
 
 #### Scenario: Unchanged HVAC mode
 
-- **WHEN** the physical thermostat's HVAC mode is identical to the previous state
+- **WHEN** the physical thermostat's HVAC mode is identical to the previous usable state during normal change forwarding
 - **THEN** no mode action is called on the VTherm
 
 #### Scenario: Missing HVAC mode
@@ -98,7 +103,7 @@ The system SHALL forward any change to the `temperature` setpoint of the physica
 
 ### Requirement: Binding to the target VTherm
 
-The system SHALL bind the replication to the target climate identified by its `entity_id`, and SHALL retry this binding on each physical thermostat event and on each resynchronization as long as the target entity is not available in the `climate` domain.
+The system SHALL bind the replication to the target climate identified by its `entity_id`, and SHALL retry this binding on each physical thermostat event or resynchronization that processes a usable source state as long as the target entity is not available in the `climate` domain.
 
 #### Scenario: Target entity available at startup
 
@@ -124,7 +129,7 @@ When replication is disabled for the configuration entry, the system SHALL ignor
 
 ### Requirement: Full resynchronization
 
-On demand, the system SHALL apply the physical thermostat's current HVAC mode, then preset mode (if the target VTherm declares `PRESET_MODE`), then target temperature to the target VTherm, without comparing against a previous state and without absorbing the setpoint after the preset. Missing values (`None`) SHALL be ignored, and resynchronization SHALL do nothing if the physical thermostat's state is unavailable or if binding to the target VTherm fails.
+On demand or when an enabled source recovers, the system SHALL apply the current HVAC mode, preset (if supported), and setpoint in that order, without comparing against the previous state or absorbing the setpoint. It SHALL ignore missing values and skip resynchronization if the source is absent, `unavailable`, or `unknown`, or if binding to the target fails.
 
 #### Scenario: Resynchronization of a complete state
 
@@ -140,6 +145,12 @@ On demand, the system SHALL apply the physical thermostat's current HVAC mode, t
 
 #### Scenario: Resynchronization without physical state
 
-- **GIVEN** the physical thermostat has no known state
+- **GIVEN** the physical thermostat has no state or reports `unavailable` or `unknown`
 - **WHEN** a full resynchronization is requested
 - **THEN** no action is called
+
+#### Scenario: Resynchronization after the source recovers
+
+- **GIVEN** replication is enabled and the source thermostat is `unavailable` or `unknown`
+- **WHEN** the source returns to a usable state
+- **THEN** the target is fully resynchronized, even if the unusable state retained the same attributes

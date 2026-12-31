@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Skip replication and switch-triggered resynchronization while the source thermostat is `unavailable` or `unknown`, then resynchronize when it recovers (#4).
+
 ## [1.0.0]
 
 ### Breaking changes
