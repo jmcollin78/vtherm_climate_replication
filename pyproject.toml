@@ -9,12 +9,12 @@ packages = ["custom_components", "custom_components.vtherm_climate_replication"]
 
 [project]
 name = "vtherm-climate-replication"
-version = "1.0.0"
+version = "1.0.1"
 description = "Home Assistant custom integration for Versatile Thermostat climate replication"
 readme = "README.md"
 requires-python = ">=3.14.2"
 dependencies = [
-  "vtherm_api>=0.14.1"
+  "vtherm_api>=0.15.0"
 ]
 
 [project.optional-dependencies]

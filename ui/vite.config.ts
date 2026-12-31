@@ -13,6 +13,7 @@ export default defineConfig({
         hmr: false,
     },
     build: {
+        minify: "terser",
         // `npm run build` writes one ES module into the integration, which serves
         // it from its own static path.
         outDir: "../custom_components/vtherm_climate_replication/www",
@@ -22,7 +23,7 @@ export default defineConfig({
             formats: ["es"],
             fileName: (_format, name) => `${name}.js`,
         },
-        rollupOptions: {
+        rolldownOptions: {
             // The dashboard page defines no import map, so a bare `@vtherm/dashboard-sdk`
             // specifier cannot be resolved by the browser and the module would fail to
             // import. The SDK is therefore bundled rather than externalised. It is
