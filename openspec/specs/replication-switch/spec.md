@@ -60,11 +60,12 @@ Turning off the switch SHALL disable replication immediately, without unloading 
 
 ### Requirement: Re-enabling and resynchronization
 
-Turning on the switch SHALL enable replication and immediately trigger a full resynchronization of the target VTherm with the physical thermostat's current state. Re-enabling SHALL replicate to the entry's current target climate, including after a target change.
+Turning on the switch SHALL enable replication and immediately request a full resynchronization of the target VTherm. If the physical thermostat has no usable state at that time, no resynchronization SHALL be deferred until recovery. Re-enabling SHALL replicate to the entry's current target climate, including after a target change.
 
 #### Scenario: Turning off then back on
 
 - **GIVEN** the switch was turned off after active replication
+- **AND** the physical thermostat reports a usable state
 - **WHEN** the switch is turned back on
 - **THEN** the physical thermostat's current HVAC mode, preset (if supported), and setpoint are applied to the target VTherm
 

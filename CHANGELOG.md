@@ -9,7 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Skip replication and switch-triggered resynchronization while the source thermostat is `unavailable` or `unknown`, then resynchronize when it recovers (#4).
+- Skip replication and switch-triggered resynchronization while the source thermostat is `unavailable` or `unknown` (#4).
+- Use the first usable source state after recovery as a baseline without overwriting the target VTherm's settings (#9).
 
 ## [1.0.0]
 

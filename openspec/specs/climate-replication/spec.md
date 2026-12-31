@@ -8,7 +8,7 @@ Describes how a configuration entry links a physical thermostat to a Versatile T
 
 ### Requirement: Physical thermostat state event processing
 
-When a state-change event from the physical thermostat is received with a previous state and a new state, the system SHALL evaluate and forward changes in the following order: HVAC mode, then preset mode, then target temperature. Events without a previous state or without a new state SHALL be ignored, as SHALL events whose new state is `unavailable` or `unknown`.
+The system SHALL forward changes between two usable source states in this order: HVAC mode, preset mode, then target temperature. Events with a missing, `unavailable`, or `unknown` previous or new state SHALL NOT write to the target. The first usable state after an outage SHALL be the baseline for subsequent changes, with no pending preset setpoint carried over from before the outage.
 
 #### Scenario: First state or removal of the physical thermostat
 
@@ -25,6 +25,13 @@ When a state-change event from the physical thermostat is received with a previo
 
 - **WHEN** the new source state is `unavailable` or `unknown`
 - **THEN** no action is called on the target VTherm, even if source attributes are present
+
+#### Scenario: Source thermostat returns to a usable state
+
+- **GIVEN** replication is enabled and the source thermostat is `unavailable` or `unknown`
+- **WHEN** the source returns to a usable state
+- **THEN** no action is called on the target VTherm
+- **AND** subsequent changes are forwarded by comparing consecutive usable states
 
 ### Requirement: HVAC mode forwarding
 
@@ -129,7 +136,7 @@ When replication is disabled for the configuration entry, the system SHALL ignor
 
 ### Requirement: Full resynchronization
 
-On demand or when an enabled source recovers, the system SHALL apply the current HVAC mode, preset (if supported), and setpoint in that order, without comparing against the previous state or absorbing the setpoint. It SHALL ignore missing values and skip resynchronization if the source is absent, `unavailable`, or `unknown`, or if binding to the target fails.
+When full resynchronization is requested, the system SHALL apply the current HVAC mode, preset (if supported), and setpoint in that order, without comparing against the previous state or absorbing the setpoint. It SHALL ignore missing values and skip resynchronization if the source is absent, `unavailable`, or `unknown`, or if binding to the target fails.
 
 #### Scenario: Resynchronization of a complete state
 
@@ -148,9 +155,3 @@ On demand or when an enabled source recovers, the system SHALL apply the current
 - **GIVEN** the physical thermostat has no state or reports `unavailable` or `unknown`
 - **WHEN** a full resynchronization is requested
 - **THEN** no action is called
-
-#### Scenario: Resynchronization after the source recovers
-
-- **GIVEN** replication is enabled and the source thermostat is `unavailable` or `unknown`
-- **WHEN** the source returns to a usable state
-- **THEN** the target is fully resynchronized, even if the unusable state retained the same attributes

@@ -571,11 +571,11 @@ async def test_resync_without_usable_physical_state_does_nothing(hass, source_st
 
 
 @pytest.mark.parametrize(
-    ("unusable_state", "retains_attributes"),
-    [(STATE_UNAVAILABLE, False), (STATE_UNKNOWN, True)],
+    "unusable_states",
+    [(STATE_UNAVAILABLE,), (STATE_UNAVAILABLE, STATE_UNKNOWN), (STATE_UNKNOWN,)],
 )
-async def test_replication_resumes_after_source_recovers(hass, unusable_state: str, retains_attributes: bool) -> None:
-    """Ignore unusable states and synchronize on recovery, even with retained attributes."""
+async def test_replication_resumes_after_source_recovers(hass, unusable_states: tuple[str, ...]) -> None:
+    """Use recovery as a baseline without forwarding its mode, preset or setpoint."""
     fake_vtherm = FakeVtherm("climate.vtherm")
     hass.data[CLIMATE_DOMAIN] = FakeClimateComponent(fake_vtherm)
 
@@ -595,23 +595,32 @@ async def test_replication_resumes_after_source_recovers(hass, unusable_state: s
         entry.add_to_hass(hass)
         assert await hass.config_entries.async_setup(entry.entry_id)
 
-        hass.states.async_set("climate.physical", HVACMode.HEAT, {ATTR_HVAC_MODE: HVACMode.HEAT, ATTR_PRESET_MODE: "eco", ATTR_TEMPERATURE: 19.0})
+        hass.states.async_set("climate.physical", HVACMode.HEAT, {ATTR_PRESET_MODE: "eco", ATTR_TEMPERATURE: 16.0})
         await hass.async_block_till_done()
 
-        recovered_attributes = {ATTR_PRESET_MODE: "boost", ATTR_TEMPERATURE: 21.5}
-        if retains_attributes:
-            recovered_attributes[ATTR_HVAC_MODE] = HVACMode.OFF
-        hass.states.async_set("climate.physical", unusable_state, recovered_attributes if retains_attributes else {})
+        # Leave a pending setpoint from before the outage.
+        hass.states.async_set("climate.physical", HVACMode.HEAT, {ATTR_PRESET_MODE: "boost", ATTR_TEMPERATURE: 16.0})
+        await hass.async_block_till_done()
+        plugin.call_linked_vtherm_action.reset_mock()
+
+        for unusable_state in unusable_states:
+            attributes = {ATTR_TEMPERATURE: 18.0} if unusable_state == STATE_UNKNOWN else {}
+            hass.states.async_set("climate.physical", unusable_state, attributes)
+            await hass.async_block_till_done()
+        plugin.call_linked_vtherm_action.assert_not_awaited()
+
+        recovered_attributes = {ATTR_TEMPERATURE: 18.0}
+        hass.states.async_set("climate.physical", HVACMode.OFF, recovered_attributes)
         await hass.async_block_till_done()
         plugin.call_linked_vtherm_action.assert_not_awaited()
 
-        hass.states.async_set("climate.physical", HVACMode.OFF, recovered_attributes)
+        hass.states.async_set("climate.physical", HVACMode.OFF, {**recovered_attributes, "current_temperature": 17.0})
         await hass.async_block_till_done()
-        assert plugin.call_linked_vtherm_action.await_args_list == [
-            call(SERVICE_SET_HVAC_MODE, {ATTR_HVAC_MODE: HVACMode.OFF}),
-            call(SERVICE_SET_PRESET_MODE, {ATTR_PRESET_MODE: "boost"}),
-            call(SERVICE_SET_TEMPERATURE, {ATTR_TEMPERATURE: 21.5}),
-        ]
+        plugin.call_linked_vtherm_action.assert_not_awaited()
+
+        hass.states.async_set("climate.physical", HVACMode.OFF, {ATTR_TEMPERATURE: 16.0})
+        await hass.async_block_till_done()
+        plugin.call_linked_vtherm_action.assert_awaited_once_with(SERVICE_SET_TEMPERATURE, {ATTR_TEMPERATURE: 16.0})
 
 
 async def test_unload_stops_replicating_changes(hass) -> None:
