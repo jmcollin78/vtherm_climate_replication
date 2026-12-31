@@ -149,7 +149,8 @@ class ClimateReplication:
             return
 
         if old_state.state in _UNUSABLE_SOURCE_STATES:
-            await self._async_apply_source_state(new_state)
+            # The recovered state is the baseline for the next event.
+            self._pending_preset_temperature = None
             return
 
         await self._async_replicate_hvac_mode(old_state, new_state)

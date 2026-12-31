@@ -29,7 +29,7 @@ The integration SHALL add a configuration card to the tab of every Versatile The
 
 ### Requirement: Enabling and disabling from the card
 
-The configuration card SHALL allow enabling and disabling the replication, with the same effect as the entry's switch. Enabling SHALL trigger a resynchronization of the target to the physical climate's current state.
+The configuration card SHALL allow enabling and disabling the replication, with the same effect as the entry's switch. Enabling SHALL request an immediate resynchronization, which applies only if the physical climate currently reports a usable state.
 
 #### Scenario: Disabling from the card
 
@@ -40,6 +40,7 @@ The configuration card SHALL allow enabling and disabling the replication, with 
 #### Scenario: Enabling from the card
 
 - **GIVEN** a disabled replication whose target has diverged from the physical climate
+- **AND** the physical climate reports a usable state
 - **WHEN** the user enables it from the card
 - **THEN** the target is resynchronized to the physical climate's current state and the switch appears on
 
