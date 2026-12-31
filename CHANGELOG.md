@@ -5,12 +5,20 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.0.1]
+
+### Breaking changes
+
+- `vtherm_api` now requires version `0.15.0` or newer. The Home Assistant minimum remains `2026.12.0`.
 
 ### Fixed
 
-- Skip replication and switch-triggered resynchronization while the source thermostat is `unavailable` or `unknown` (#4).
-- Use the first usable source state after recovery as a baseline without overwriting the target VTherm's settings (#9).
+- Skip replication and switch-triggered resynchronization while the source thermostat is `unavailable` or `unknown` (#4, #10).
+- Use the first usable source state after recovery as a baseline without overwriting the target VTherm's settings. Replication resumes on subsequent changes (#9, #11).
+
+### Changed
+
+- Rebuilt the dashboard plugin with `@vtherm/dashboard-sdk` 0.5.2 and updated the UI development tooling.
 
 ## [1.0.0]
 

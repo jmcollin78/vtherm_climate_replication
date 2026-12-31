@@ -38,7 +38,7 @@ Before installing this integration, make sure that:
 - the physical thermostat you want to mirror is available as a climate entity
 - the target Versatile Thermostat is already created and available as a climate entity
 
-The `vtherm_api` dependency is installed automatically; it must be `0.14.1` or newer.
+The `vtherm_api` dependency is installed automatically; it must be `0.15.0` or newer.
 
 The VTherm Dashboard is optional, and `0.4.0` or newer is needed when it is present. It then adds
 the panel surfaces described below. Without it the replication behaves exactly the same and no
